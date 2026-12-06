@@ -903,6 +903,7 @@ export async function fetchProductByHandle(handle) {
         variants(first: 10) {
           edges {
             node {
+              id
               availableForSale
               price {
                 amount
