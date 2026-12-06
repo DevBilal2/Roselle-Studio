@@ -167,7 +167,8 @@ export default function BlogComments({ articleId, articleHandle }) {
                 Sign in to comment
               </h4>
               <p className="text-sm text-amber-800 mb-4">
-                You need to be logged in to leave a comment on this article.
+                You need to be signed in to leave a comment on this article.
+                New here? The same button creates your account.
               </p>
               <div className="flex gap-3">
                 <Link
@@ -175,12 +176,6 @@ export default function BlogComments({ articleId, articleHandle }) {
                   className="px-4 py-2 bg-amber-700 text-white rounded-lg hover:bg-amber-800 transition-colors font-medium text-sm"
                 >
                   Sign In
-                </Link>
-                <Link
-                  href="/register"
-                  className="px-4 py-2 bg-white text-amber-700 border border-amber-300 rounded-lg hover:bg-amber-50 transition-colors font-medium text-sm"
-                >
-                  Create Account
                 </Link>
               </div>
             </div>

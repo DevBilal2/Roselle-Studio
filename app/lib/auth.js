@@ -1,20 +1,16 @@
 // app/lib/auth.js
 // What the browser remembers about the signed-in customer.
-
-/**
- * True when customers sign in on Shopify's page with a one-time code sent to
- * their email (Shopify's newer customer accounts) instead of a password kept
- * by this site. Switched on by NEXT_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID.
- */
-export const USES_SHOPIFY_SIGN_IN = Boolean(
-  process.env.NEXT_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID
-);
+//
+// Customers sign in on Shopify's page with a one-time code sent to their email
+// (see app/lib/customerAccount.js). The real sign-in lives in cookies the page
+// can't read; what is kept here only tells the menu, checkout and blog
+// comments who is signed in.
 
 /** Pages listen for this to redraw when someone signs in or out. */
 export const AUTH_CHANGE_EVENT = "roselle-auth-change";
 
-// With Shopify sign-in the real tokens live in cookies the page can't read.
-// This marker only says "signed in" to the pages that check localStorage.
+// Says "signed in" to the pages that check localStorage. Anything else left in
+// its place (such as a token from the older password sign-in) doesn't count.
 const SESSION_MARKER = "shopify-session";
 
 function announceChange() {
@@ -28,6 +24,7 @@ function clearStoredCustomer() {
   localStorage.removeItem("bloomcraft_remember");
 }
 
+/** The signed-in customer this browser remembers, or false. */
 export function checkAuthStatus() {
   if (typeof window === "undefined") return false;
 
@@ -35,29 +32,18 @@ export function checkAuthStatus() {
   const userData = localStorage.getItem("bloomcraft_user");
   const token = localStorage.getItem("bloomcraft_token");
 
-  if (!isLoggedIn || !userData || !token) {
-    return false;
-  }
-
-  // A sign-in left over from the other sign-in method doesn't count.
-  if (USES_SHOPIFY_SIGN_IN !== (token === SESSION_MARKER)) {
+  if (!isLoggedIn || !userData || token !== SESSION_MARKER) {
     return false;
   }
 
   try {
-    const user = JSON.parse(userData);
-    // Optional: Check if token is expired
-    if (user.tokenExpires && new Date(user.tokenExpires) < new Date()) {
-      logout();
-      return false;
-    }
-    return user;
+    return JSON.parse(userData);
   } catch {
     return false;
   }
 }
 
-/** Where the "sign in" button goes when Shopify sign-in is on. */
+/** Where the "sign in" button goes. */
 export function shopifySignInUrl(returnTo) {
   return returnTo
     ? `/api/customer/login?return_to=${encodeURIComponent(returnTo)}`
@@ -112,10 +98,8 @@ export function forgetSignedInCustomer() {
   announceChange();
 }
 
+/** Signs out here and at Shopify, then lands on /login. */
 export function logout() {
   clearStoredCustomer();
-  // With Shopify sign-in, also end the session at Shopify.
-  window.location.href = USES_SHOPIFY_SIGN_IN
-    ? "/api/customer/logout"
-    : "/register";
+  window.location.href = "/api/customer/logout";
 }
