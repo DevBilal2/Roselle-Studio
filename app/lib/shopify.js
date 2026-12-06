@@ -824,6 +824,60 @@ export async function customerReset(customerId, resetToken, password) {
   return payload.customerAccessToken;
 }
 
+/**
+ * Turn on an invited customer's account and set its first password, using the
+ * id and token from Shopify's "Customer account invite" email (Storefront API).
+ * Returns { accessToken, expiresAt } like customerReset.
+ */
+export async function customerActivate(customerId, activationToken, password) {
+  if (!SHOPIFY_STORE_DOMAIN || !SHOPIFY_STOREFRONT_TOKEN) {
+    throw new Error("Shopify API credentials not configured");
+  }
+  const mutation = `
+    mutation customerActivate($id: ID!, $input: CustomerActivateInput!) {
+      customerActivate(id: $id, input: $input) {
+        customerAccessToken {
+          accessToken
+          expiresAt
+        }
+        customerUserErrors {
+          code
+          field
+          message
+        }
+      }
+    }
+  `;
+  const id = String(customerId).startsWith("gid://")
+    ? String(customerId)
+    : `gid://shopify/Customer/${customerId}`;
+  const response = await fetch(
+    `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
+    {
+      method: "POST",
+      headers: storefrontHeaders,
+      body: JSON.stringify({
+        query: mutation,
+        variables: { id, input: { activationToken, password } },
+      }),
+    }
+  );
+  const result = await response.json();
+  if (result.errors) throw new Error(result.errors[0].message);
+  const payload = result.data?.customerActivate;
+  const errors = payload?.customerUserErrors || [];
+  if (errors.length > 0) {
+    const error = new Error(errors.map((e) => e.message).join(", "));
+    error.code = errors[0].code;
+    error.field = errors[0].field || [];
+    throw error;
+  }
+  if (!payload?.customerAccessToken) {
+    throw new Error("The password could not be saved. Please try again.");
+  }
+  return payload.customerAccessToken;
+}
+
 /** Update customer profile (firstName, lastName, phone). Requires accessToken. */
 export async function updateCustomerProfile(accessToken, updates) {
   if (!SHOPIFY_STORE_DOMAIN || !SHOPIFY_STOREFRONT_TOKEN) {
