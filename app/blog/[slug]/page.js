@@ -15,9 +15,18 @@ import {
 } from "lucide-react";
 import BlogCard from "../../Components/BlogCard";
 import BlogComments from "../../Components/BlogComments";
-import { fetchShopifyArticleByHandle, fetchShopifyBlogArticles } from "../../lib/shopify";
-
-const BLOG_HANDLE = "elor-scents-blog"; // Change this to match your Shopify blog handle
+import ProductGrid from "../../Components/productGrid";
+import {
+  fetchShopifyArticleByHandle,
+  fetchShopifyBlogArticles,
+  fetchShopifyProducts,
+} from "../../lib/shopify";
+import { BLOG_HANDLE, SITE_URL } from "../../lib/storeConfig"; // set the blog handle in storeConfig
+import {
+  addHeadingIds,
+  linkedCollectionHandles,
+  plainText,
+} from "../../lib/blogContent";
 
 // Generate static paths for all blog posts
 export async function generateStaticParams() {
@@ -33,19 +42,35 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }) {
-  // Await params before using it
   const { slug } = await params;
   const post = await fetchShopifyArticleByHandle(BLOG_HANDLE, slug);
 
   if (!post) {
-    return {
-      title: "Post Not Found | Roselle Studio",
-    };
+    return { title: "Post Not Found | Roselle Studio Lahore" };
   }
+
+  const description =
+    (post.excerpt || "").replace(/<[^>]*>/g, "").trim().substring(0, 160) ||
+    `${post.title} – Roselle Studio blog. Artificial flowers & decor tips, Lahore Pakistan.`;
+  const imageUrl = post.image;
 
   return {
     title: `${post.title} | Roselle Studio Blog`,
-    description: post.excerpt,
+    description: description,
+    openGraph: {
+      title: `${post.title} | Roselle Studio Lahore Blog`,
+      description: description,
+      type: "article",
+      images: imageUrl
+        ? [{ url: imageUrl, width: 1200, height: 630, alt: post.title }]
+        : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${post.title} | Roselle Studio`,
+      description: description,
+    },
+    alternates: { canonical: `/blog/${slug}` },
   };
 }
 
@@ -58,14 +83,67 @@ export default async function BlogPostPage({ params }) {
     notFound();
   }
 
-  // Fetch all posts to get related ones
+  // Section anchors for the table of contents (shown when there are 3+ sections)
+  const { html: contentHtml, headings } = addHeadingIds(post.content);
+  const showToc = headings.length >= 3;
+
+  // Related posts: same category first, then other recent posts
   const allPosts = await fetchShopifyBlogArticles(BLOG_HANDLE, 50);
-  const relatedPosts = allPosts
-    .filter((p) => p.id !== post.id && p.category === post.category)
-    .slice(0, 3);
+  const otherPosts = allPosts.filter((p) => p.id !== post.id);
+  const relatedPosts = [
+    ...otherPosts.filter((p) => p.category === post.category),
+    ...otherPosts.filter((p) => p.category !== post.category),
+  ].slice(0, 3);
+
+  // "Shop this post": up to 3 products from the collections the post links to
+  const shopProducts = [];
+  let shopCollection = null;
+  for (const handle of linkedCollectionHandles(post.content).slice(0, 3)) {
+    if (shopProducts.length >= 3) break;
+    const items = await fetchShopifyProducts(3, handle);
+    for (const item of items) {
+      if (shopProducts.length < 3 && !shopProducts.some((p) => p.id === item.id)) {
+        shopProducts.push(item);
+        shopCollection = shopCollection || handle;
+      }
+    }
+  }
+
+  // Structured data so search engines understand the article
+  const postUrl = `${SITE_URL}/blog/${post.slug}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        headline: post.title,
+        description: plainText(post.excerpt).slice(0, 160),
+        image: post.image ? [post.image] : undefined,
+        datePublished: post.publishedAt || undefined,
+        author: { "@type": "Organization", name: post.author || "Roselle Studio" },
+        publisher: { "@type": "Organization", name: "Roselle Studio", url: SITE_URL },
+        mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
+        keywords: post.tags?.length ? post.tags.join(", ") : undefined,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blogpage` },
+          { "@type": "ListItem", position: 3, name: post.title, item: postUrl },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-stone-50 to-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Back Navigation */}
       <div className="px-5 lg:px-8 xl:px-[8%] py-6">
         <Link
@@ -120,11 +198,12 @@ export default async function BlogPostPage({ params }) {
             {post.image ? (
               <Image
                 src={post.image}
-                alt={post.title}
+                alt={post.imageAlt || post.title}
                 fill
                 className="object-cover"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 loading="lazy"
+                quality={70}
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
@@ -137,13 +216,58 @@ export default async function BlogPostPage({ params }) {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-2">
+            {/* Table of contents */}
+            {showToc && (
+              <nav
+                aria-label="In this post"
+                className="mb-10 p-5 bg-stone-50 rounded-xl border border-stone-200"
+              >
+                <p className="font-semibold text-stone-800 mb-3">In this post</p>
+                <ol className="list-decimal pl-5 space-y-2 text-stone-700">
+                  {headings.map((heading) => (
+                    <li key={heading.id}>
+                      <a
+                        href={`#${heading.id}`}
+                        className="hover:text-stone-900 hover:underline underline-offset-2"
+                      >
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+
             {/* Article Content */}
             <article className="prose prose-lg max-w-none mb-12">
               <div
-                className="text-stone-700 leading-relaxed space-y-6"
-                dangerouslySetInnerHTML={{ __html: post.content }}
+                className="rich-text text-stone-700 text-lg leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: contentHtml }}
               />
             </article>
+
+            {/* Shop this post */}
+            {shopProducts.length > 0 && (
+              <section aria-labelledby="shop-this-post" className="mb-12">
+                <div className="flex items-end justify-between gap-4 mb-6">
+                  <h2
+                    id="shop-this-post"
+                    className="text-2xl font-bold text-stone-800"
+                  >
+                    Shop this post
+                  </h2>
+                  {shopCollection && (
+                    <Link
+                      href={`/collections/${shopCollection}`}
+                      className="text-sm font-medium text-stone-700 underline underline-offset-2 hover:text-stone-900"
+                    >
+                      View collection
+                    </Link>
+                  )}
+                </div>
+                <ProductGrid data={shopProducts} />
+              </section>
+            )}
 
             {/* Tags */}
             <div className="mb-8 p-6 bg-stone-50 rounded-xl border border-stone-200">
@@ -202,7 +326,7 @@ export default async function BlogPostPage({ params }) {
               {relatedPosts.length > 0 && (
                 <div className="bg-white rounded-xl border border-stone-200 p-5">
                   <h3 className="font-bold text-stone-800 mb-4">
-                    Related Articles
+                    More from the blog
                   </h3>
                   <div className="space-y-4">
                     {relatedPosts.map((relatedPost) => (

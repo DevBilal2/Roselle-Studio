@@ -1,5 +1,31 @@
 @import "tailwindcss";
 
+/* Rich text from Shopify (blog posts, collection descriptions).
+   Tailwind's reset removes heading sizes and list bullets, so restore them here. */
+.rich-text > * + * { margin-top: 1rem; }
+.rich-text h2 { font-size: 1.5rem; line-height: 2rem; font-weight: 700; color: #292524; margin-top: 2.5rem; scroll-margin-top: 7rem; }
+.rich-text h3 { font-size: 1.2rem; line-height: 1.75rem; font-weight: 600; color: #292524; margin-top: 1.75rem; }
+.rich-text h2 + *, .rich-text h3 + * { margin-top: 0.5rem; }
+.rich-text ul { list-style: disc; padding-left: 1.5rem; }
+.rich-text ol { list-style: decimal; padding-left: 1.5rem; }
+.rich-text li + li { margin-top: 0.4rem; }
+.rich-text li::marker { color: #a8a29e; }
+.rich-text strong { font-weight: 600; color: #292524; }
+.rich-text a { color: #92400e; text-decoration: underline; text-underline-offset: 2px; }
+.rich-text a:hover { color: #78350f; }
+.rich-text blockquote { border-left: 3px solid #d6d3d1; padding-left: 1rem; color: #57534e; font-style: italic; }
+.rich-text img { display: block; width: 100%; max-height: 560px; object-fit: cover; border-radius: 0.75rem; margin-top: 1.5rem; }
+
+/* Reserve space for the vertical scrollbar; clip horizontal overflow to avoid page shift */
+html {
+  scrollbar-gutter: stable;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+}
+
 /* Critical styles - keep minimal for faster initial load */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -10,4 +36,56 @@
   display: none;
 }
 
-/* Non-critical animations moved to non-critical.css and loaded async */
+/* Optimized animations using transform and opacity for better performance */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Use GPU-accelerated properties (transform, opacity) */
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+  will-change: transform, opacity;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+  will-change: transform, opacity;
+}
+
+/* Optimize hover transitions - use transform instead of position changes */
+.hover-lift {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+}
+
+/* Optimize scale transitions */
+.hover-scale {
+  transition: transform 0.3s ease;
+  will-change: transform;
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
