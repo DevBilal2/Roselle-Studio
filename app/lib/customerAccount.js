@@ -395,10 +395,26 @@ const DETAILS_QUERY = `
   query RoselleCustomerDetails {
     customer {
       creationDate
+      emailAddress { marketingState }
       ${ORDER_FIELDS}
     }
   }
 `;
+
+const MARKETING_QUERY = `
+  query RoselleCustomerMarketing {
+    customer {
+      emailAddress { marketingState }
+    }
+  }
+`;
+
+/** true = gets marketing emails, false = doesn't, null = Shopify didn't say. */
+function marketingOn(state) {
+  if (!state) return null;
+  // PENDING: they said yes and Shopify is waiting for them to confirm by email.
+  return state === "SUBSCRIBED" || state === "PENDING";
+}
 
 const ORDERS_QUERY = `
   query RoselleCustomerOrders {
@@ -474,7 +490,62 @@ export async function loadAccount(accessToken, idToken) {
     },
     orders: (details?.orders?.nodes || []).map(toOrderEdge),
     ordersLoaded,
+    emailMarketing: marketingOn(details?.emailAddress?.marketingState),
   };
+}
+
+/**
+ * Turns emails about new arrivals and offers on or off for the customer.
+ * Returns the setting Shopify now holds (true or false).
+ */
+export async function setEmailMarketing(accessToken, subscribe) {
+  const field = subscribe
+    ? "customerEmailMarketingSubscribe"
+    : "customerEmailMarketingUnsubscribe";
+  const data = await customerAccountQuery(
+    accessToken,
+    `mutation RoselleCustomerMarketingChange {
+      ${field} {
+        emailAddress { marketingState }
+        userErrors { field message }
+      }
+    }`
+  );
+  const payload = data?.[field];
+
+  let state = payload?.emailAddress?.marketingState;
+  if (!state) {
+    // Shopify answers with an error when nothing needed changing ("already
+    // subscribed"), so read what the setting is now.
+    const current = await customerAccountQuery(accessToken, MARKETING_QUERY);
+    state = current?.customer?.emailAddress?.marketingState;
+  }
+
+  const saved = marketingOn(state);
+  if (saved !== subscribe) {
+    const error = new Error(
+      (payload?.userErrors || []).map((e) => e.message).join(", ") ||
+        "Shopify did not save the choice"
+    );
+    error.status = 422;
+    throw error;
+  }
+  return saved;
+}
+
+/** The signed-in customer's Shopify ID, asked from Shopify with their own token. */
+export async function getCustomerId(accessToken) {
+  const data = await customerAccountQuery(
+    accessToken,
+    `query RoselleCustomerId { customer { id } }`
+  );
+  const id = data?.customer?.id;
+  if (!id) {
+    const error = new Error("Shopify returned no customer");
+    error.status = 502;
+    throw error;
+  }
+  return id;
 }
 
 /** Saves the customer's name. Shopify's API only lets names be changed here. */

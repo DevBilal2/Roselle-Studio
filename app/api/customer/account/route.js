@@ -2,14 +2,17 @@ import { NextResponse } from "next/server";
 import {
   clearSessionCookies,
   customerAccountsEnabled,
+  getCustomerId,
   getSession,
   isSignedOutError,
   loadAccount,
   refreshSession,
+  setEmailMarketing,
   setSessionCookies,
   siteOrigin,
   updateCustomerName,
 } from "../../../lib/customerAccount";
+import { closeCustomerAccount } from "../../../lib/shopify";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +53,12 @@ async function withCustomer(request, work) {
     }
 
     const response = json(body);
-    if (refreshed) setSessionCookies(response, session);
+    if (body?.signedIn === false) {
+      // The account was just deleted: end the session here too.
+      clearSessionCookies(response);
+    } else if (refreshed) {
+      setSessionCookies(response, session);
+    }
     return response;
   } catch (error) {
     if (isSignedOutError(error)) return signedOut();
@@ -72,7 +80,12 @@ function cleanName(value) {
   return typeof value === "string" ? value.trim().slice(0, 100) : "";
 }
 
-/** POST /api/customer/account { firstName, lastName }: saves the customer's name. */
+/**
+ * POST /api/customer/account
+ *   { firstName, lastName }: saves the customer's name.
+ *   { emailMarketing: true | false }: turns emails about new arrivals and
+ *   offers on or off.
+ */
 export async function POST(request) {
   // Only this site's own pages may change a customer's details.
   const origin = request.headers.get("origin");
@@ -85,6 +98,16 @@ export async function POST(request) {
     return json({ error: "Please send a first and last name." }, 400);
   }
 
+  if (typeof body.emailMarketing === "boolean") {
+    return withCustomer(request, async (session) => ({
+      signedIn: true,
+      emailMarketing: await setEmailMarketing(
+        session.accessToken,
+        body.emailMarketing
+      ),
+    }));
+  }
+
   const name = {
     firstName: cleanName(body.firstName),
     lastName: cleanName(body.lastName),
@@ -94,4 +117,31 @@ export async function POST(request) {
     signedIn: true,
     customer: await updateCustomerName(session.accessToken, name),
   }));
+}
+
+/**
+ * DELETE /api/customer/account { confirm: "delete" }: closes the signed-in
+ * customer's own account. Answers with outcome "deleted" (gone now) or
+ * "requested" (they have orders, so their details are removed later).
+ */
+export async function DELETE(request) {
+  // Only this site's own pages may ask for this.
+  const origin = request.headers.get("origin");
+  if (origin && origin !== siteOrigin(request)) {
+    return json({ error: "forbidden" }, 403);
+  }
+
+  const body = await request.json().catch(() => null);
+  if (body?.confirm !== "delete") {
+    return json({ error: "Please confirm that you want to delete your account." }, 400);
+  }
+
+  return withCustomer(request, async (session) => {
+    // Shopify says who is signed in; the page never names the customer.
+    const customerId = await getCustomerId(session.accessToken);
+    const outcome = await closeCustomerAccount(customerId);
+    return outcome === "deleted"
+      ? { signedIn: false, outcome: "deleted" }
+      : { signedIn: true, outcome: "requested" };
+  });
 }

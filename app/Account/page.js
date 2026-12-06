@@ -47,6 +47,13 @@ export default function AccountPage() {
   // Shopify sign-in only: the account or its orders couldn't be loaded.
   const [loadError, setLoadError] = useState(false);
   const [ordersUnavailable, setOrdersUnavailable] = useState(false);
+  // "idle" | "confirm" | "working" | "error" | "deleted" | "requested"
+  const [deleteStep, setDeleteStep] = useState("idle");
+  // Shopify sign-in only: emails about new arrivals and offers.
+  // true or false as Shopify holds it; null when Shopify didn't say.
+  const [emailMarketing, setEmailMarketing] = useState(null);
+  const [marketingSaving, setMarketingSaving] = useState(false);
+  const [marketingError, setMarketingError] = useState(false);
 
   useEffect(() => {
     const showCustomer = (customer) => {
@@ -89,6 +96,9 @@ export default function AccountPage() {
         }
         setOrders(data.orders || []);
         setOrdersUnavailable(data.ordersLoaded === false);
+        setEmailMarketing(
+          typeof data.emailMarketing === "boolean" ? data.emailMarketing : null
+        );
         showCustomer(saveSignedInCustomer(data.customer));
       })
       .catch(() => {
@@ -136,6 +146,69 @@ export default function AccountPage() {
       setPasswordEmail("sent");
     } catch {
       setPasswordEmail("error");
+    }
+  };
+
+  // Shopify sign-in only. Saves the tick box in Shopify, where it shows on the
+  // customer as subscribed (or not) to email marketing.
+  const handleMarketingChange = async (event) => {
+    if (marketingSaving) return;
+    const wanted = event.target.checked;
+    const before = emailMarketing;
+    setEmailMarketing(wanted);
+    setMarketingSaving(true);
+    setMarketingError(false);
+    try {
+      const response = await fetch("/api/customer/account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emailMarketing: wanted }),
+      });
+      if (response.status === 401) {
+        forgetSignedInCustomer();
+        router.replace("/login");
+        return;
+      }
+      const data = await response.json().catch(() => null);
+      if (!response.ok || typeof data?.emailMarketing !== "boolean") {
+        throw new Error("failed");
+      }
+      setEmailMarketing(data.emailMarketing);
+    } catch {
+      setEmailMarketing(before);
+      setMarketingError(true);
+    } finally {
+      setMarketingSaving(false);
+    }
+  };
+
+  // Shopify sign-in only. The server works out who is signed in, so nothing
+  // about the customer is sent from here.
+  const handleDeleteAccount = async () => {
+    if (deleteStep === "working") return;
+    setDeleteStep("working");
+    try {
+      const response = await fetch("/api/customer/account", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: "delete" }),
+      });
+      if (response.status === 401) {
+        forgetSignedInCustomer();
+        router.replace("/login");
+        return;
+      }
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.outcome) throw new Error("failed");
+      if (data.outcome === "deleted") {
+        // The account is gone, so this browser forgets it too.
+        forgetSignedInCustomer();
+        setDeleteStep("deleted");
+      } else {
+        setDeleteStep("requested");
+      }
+    } catch {
+      setDeleteStep("error");
     }
   };
 
@@ -306,6 +379,40 @@ export default function AccountPage() {
 
   if (!user) {
     return null;
+  }
+
+  if (deleteStep === "deleted" || deleteStep === "requested") {
+    const deleted = deleteStep === "deleted";
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-stone-50/30 to-white flex flex-col items-center justify-center gap-4 px-4 text-center">
+        <h1 className="text-2xl font-bold text-stone-800">
+          {deleted
+            ? "Your account has been deleted"
+            : "We've received your request"}
+        </h1>
+        <p role="status" className="text-stone-700 max-w-md">
+          {deleted
+            ? "Your account and the details saved with it are gone. You can still order from us without an account."
+            : "Because you have placed orders with us, your account can't be removed instantly. Your personal details will be removed soon, and you don't need to do anything else."}
+        </p>
+        {deleted ? (
+          <Link
+            href="/"
+            className="px-6 py-3 bg-stone-800 text-white rounded-full hover:bg-stone-900 transition-all font-medium border border-stone-900"
+          >
+            Back to home
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="px-6 py-3 bg-stone-800 text-white rounded-full hover:bg-stone-900 transition-all font-medium border border-stone-900"
+          >
+            Sign out
+          </button>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -686,36 +793,41 @@ export default function AccountPage() {
                   Account Settings
                 </h2>
                 <div className="space-y-6">
-                  <div className="p-4 border border-stone-200 rounded-xl">
-                    <h3 className="font-medium text-stone-800 mb-3">
-                      Notifications
-                    </h3>
-                    <div className="space-y-3">
-                      <label className="flex items-center justify-between">
-                        <span className="text-stone-700">Order updates</span>
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 text-stone-700 rounded border-stone-300 focus:ring-stone-300"
-                          defaultChecked
-                        />
-                      </label>
-                      <label className="flex items-center justify-between">
-                        <span className="text-stone-700">New arrivals</span>
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 text-stone-700 rounded border-stone-300 focus:ring-stone-300"
-                          defaultChecked
-                        />
-                      </label>
-                      <label className="flex items-center justify-between">
-                        <span className="text-stone-700">Promotions</span>
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 text-stone-700 rounded border-stone-300 focus:ring-stone-300"
-                        />
-                      </label>
+                  {USES_SHOPIFY_SIGN_IN && (
+                    <div className="p-4 border border-stone-200 rounded-xl">
+                      <h3 className="font-medium text-stone-800 mb-3">
+                        Notifications
+                      </h3>
+                      <div className="space-y-3">
+                        {emailMarketing !== null && (
+                          <label className="flex items-center justify-between gap-4">
+                            <span className="text-stone-700">
+                              Email me about new arrivals and offers
+                            </span>
+                            <input
+                              type="checkbox"
+                              className="h-4 w-4 text-stone-700 rounded border-stone-300 focus:ring-stone-300 disabled:opacity-70"
+                              checked={emailMarketing}
+                              onChange={handleMarketingChange}
+                              disabled={marketingSaving}
+                            />
+                          </label>
+                        )}
+                        <p className="text-stone-600 text-sm">
+                          We always email you about your orders.
+                        </p>
+                        {marketingError && (
+                          <p
+                            role="alert"
+                            className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm"
+                          >
+                            We couldn&apos;t save your choice. Please try
+                            again.
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <div className="p-4 border border-stone-200 rounded-xl">
                     <h3 className="font-medium text-stone-800 mb-3">
@@ -767,12 +879,74 @@ export default function AccountPage() {
                     <h3 className="font-medium text-stone-800 mb-3 text-red-600">
                       Delete Account
                     </h3>
-                    <p className="text-stone-600 text-sm mb-4">
-                      Permanently delete your account and all associated data.
-                    </p>
-                    <button className="px-4 py-2 border border-red-300 text-red-600 rounded-full hover:bg-red-50 transition-colors">
-                      Delete My Account
-                    </button>
+                    {USES_SHOPIFY_SIGN_IN ? (
+                      <>
+                        <p className="text-stone-600 text-sm mb-4">
+                          Permanently delete your account. This can&apos;t be
+                          undone.
+                        </p>
+                        {deleteStep === "confirm" ||
+                        deleteStep === "working" ? (
+                          <div className="p-4 bg-red-50 border border-red-200 rounded-xl">
+                            <p className="text-red-800 text-sm mb-4">
+                              Are you sure? Your account will be deleted and
+                              you will be signed out. If you have placed
+                              orders, we keep the order records and remove
+                              your personal details.
+                            </p>
+                            <div className="flex flex-wrap gap-3">
+                              <button
+                                type="button"
+                                onClick={handleDeleteAccount}
+                                disabled={deleteStep === "working"}
+                                className="px-4 py-2 bg-red-600 text-white rounded-full hover:bg-red-700 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+                              >
+                                {deleteStep === "working"
+                                  ? "Deleting..."
+                                  : "Yes, delete my account"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteStep("idle")}
+                                disabled={deleteStep === "working"}
+                                className="px-4 py-2 border border-stone-300 text-stone-700 rounded-full hover:bg-stone-50 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+                              >
+                                Keep my account
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteStep("confirm")}
+                            className="px-4 py-2 border border-red-300 text-red-600 rounded-full hover:bg-red-50 transition-colors"
+                          >
+                            Delete My Account
+                          </button>
+                        )}
+                        {deleteStep === "error" && (
+                          <p
+                            role="alert"
+                            className="mt-4 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm"
+                          >
+                            We couldn&apos;t delete your account just now.
+                            Please try again in a few minutes, or{" "}
+                            <Link href="/contact" className="underline">
+                              contact us
+                            </Link>
+                            .
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <p className="text-stone-600 text-sm">
+                        To delete your account, please{" "}
+                        <Link href="/contact" className="underline">
+                          contact us
+                        </Link>{" "}
+                        and we&apos;ll remove it for you.
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
