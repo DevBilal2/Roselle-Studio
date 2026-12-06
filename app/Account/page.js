@@ -20,7 +20,11 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { checkAuthStatus, logout } from "../lib/auth";
-import { getCustomerOrders, updateCustomerProfile } from "../lib/shopify";
+import {
+  getCustomerOrders,
+  updateCustomerProfile,
+  customerRecover,
+} from "../lib/shopify";
 import Link from "next/link";
 
 export default function AccountPage() {
@@ -32,6 +36,8 @@ export default function AccountPage() {
   const [activeTab, setActiveTab] = useState("orders");
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({});
+  // "idle" | "sending" | "sent" | "error"
+  const [passwordEmail, setPasswordEmail] = useState("idle");
 
   useEffect(() => {
     const authUser = checkAuthStatus();
@@ -72,6 +78,19 @@ export default function AccountPage() {
   const handleLogout = () => {
     logout();
     router.push("/login");
+  };
+
+  // Passwords are changed through the emailed link, the same one
+  // "Forgot password?" sends, so the old password is never asked for here.
+  const handleChangePassword = async () => {
+    if (!user?.email || passwordEmail === "sending") return;
+    setPasswordEmail("sending");
+    try {
+      await customerRecover(user.email);
+      setPasswordEmail("sent");
+    } catch {
+      setPasswordEmail("error");
+    }
   };
 
   const handleSaveProfile = async () => {
@@ -585,9 +604,37 @@ export default function AccountPage() {
                     <h3 className="font-medium text-stone-800 mb-3">
                       Password
                     </h3>
-                    <button className="px-4 py-2 border border-stone-300 text-stone-700 rounded-full hover:bg-stone-50 transition-colors">
-                      Change Password
+                    <p className="text-stone-600 text-sm mb-4">
+                      We&apos;ll email you a link to set a new password.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleChangePassword}
+                      disabled={passwordEmail === "sending"}
+                      className="px-4 py-2 border border-stone-300 text-stone-700 rounded-full hover:bg-stone-50 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+                    >
+                      {passwordEmail === "sending"
+                        ? "Sending..."
+                        : "Change Password"}
                     </button>
+                    {passwordEmail === "sent" && (
+                      <p
+                        role="status"
+                        className="mt-4 p-4 bg-green-50 border border-green-200 rounded-xl text-green-800 text-sm"
+                      >
+                        Check your inbox at {user.email}. The link in the email
+                        lets you set a new password.
+                      </p>
+                    )}
+                    {passwordEmail === "error" && (
+                      <p
+                        role="alert"
+                        className="mt-4 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm"
+                      >
+                        We couldn&apos;t send the email. Please try again in a
+                        few minutes.
+                      </p>
+                    )}
                   </div>
 
                   <div className="p-4 border border-stone-200 rounded-xl">
