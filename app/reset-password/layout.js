@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Set a new password | Roselle Studio Lahore",
+  title: "Set a new password",
   description: "Set a new password for your Roselle Studio account.",
   robots: { index: false, follow: false },
   // The address of this page holds a one-time reset code, so never pass it on.
