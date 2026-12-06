@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { checkAuthStatus } from "../lib/auth";
+import { DELIVERY_FEE } from "../lib/storeConfig";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -48,7 +49,7 @@ export default function CheckoutPage() {
   });
 
   const subtotal = getCartTotal();
-  const shipping = 200;
+  const shipping = DELIVERY_FEE;
   const total = subtotal + shipping;
 
   useEffect(() => {

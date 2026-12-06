@@ -1,13 +1,6 @@
 // app/lib/shopify.js
-// Add this function to app/lib/shopify.js
-
-// lib/shopify.js - SIMPLIFIED VERSION
-// Only for Storefront API (safe for browser)
-// Add to lib/shopify.js
-
-// Function to login customer and get access token
-// Add to lib/shopify.js
-// lib/shopify.js
+// Shopify Storefront and Admin API helpers.
+import { SHOPIFY_API_VERSION, DELIVERY_FEE, BLOG_HANDLE } from "./storeConfig";
 
 // 1. Define these ONCE at the top of the file
 const SHOPIFY_STORE_DOMAIN = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
@@ -39,7 +32,7 @@ export async function fetchShopifyProducts(
   if (collectionHandle) {
     query = `
       query GetCollectionProducts($handle: String!, $first: Int) {
-        collectionByHandle(handle: $handle) {
+        collection(handle: $handle) {
           id
           title
           products(first: $first) {
@@ -129,7 +122,7 @@ export async function fetchShopifyProducts(
 
   try {
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
       {
         method: "POST",
         headers: storefrontHeaders,
@@ -154,7 +147,7 @@ export async function fetchShopifyProducts(
     // Handle both cases (collection products or all products)
     let productsData;
     if (collectionHandle) {
-      productsData = result.data.collectionByHandle?.products?.edges || [];
+      productsData = result.data.collection?.products?.edges || [];
     } else {
       productsData = result.data.products.edges;
     }
@@ -175,8 +168,9 @@ export async function fetchShopifyProducts(
         variantId, // for Shopify order creation (GID, e.g. gid://shopify/ProductVariant/123)
         Heading: edge.node.title, // Your app expects "Heading"
         description: edge.node.description,
-        price: `$${edge.node.priceRange?.minVariantPrice?.amount || "0"}`,
-        currency: edge.node.priceRange?.minVariantPrice?.currencyCode || "USD",
+        // Plain amount (e.g. "4500.0"); formatProductPrice() adds "Rs." for display
+        price: edge.node.priceRange?.minVariantPrice?.amount || "0",
+        currency: edge.node.priceRange?.minVariantPrice?.currencyCode || "PKR",
         tags: edge.node.tags || [],
         inStock: edge.node.totalInventory > 0,
         image: primaryImage,
@@ -243,12 +237,21 @@ export async function createOrder(orderData) {
     };
 
     // Create order payload
+    const customerEmail = orderData.contact.email?.trim();
     const orderPayload = {
       order: {
-        email:
-          orderData.contact.email || `order-${Date.now()}@rosellestudio.com`,
+        // Only send a real email; never invent one
+        ...(customerEmail ? { email: customerEmail } : {}),
         phone: orderData.contact.phone,
         line_items: lineItems,
+        // Flat delivery fee, so the Shopify order total matches what checkout showed
+        shipping_lines: [
+          {
+            title: "Delivery",
+            price: DELIVERY_FEE.toFixed(2),
+            code: "DELIVERY",
+          },
+        ],
         shipping_address: shippingAddress,
         billing_address: shippingAddress,
         financial_status: "pending",
@@ -277,12 +280,12 @@ export async function createOrder(orderData) {
 
     console.log("Calling Shopify API...", {
       domain: SHOPIFY_STORE_DOMAIN,
-      url: `https://${SHOPIFY_STORE_DOMAIN}/admin/api/2024-01/orders.json`,
+      url: `https://${SHOPIFY_STORE_DOMAIN}/admin/api/${SHOPIFY_API_VERSION}/orders.json`,
     });
 
     // Make API call to create order
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/admin/api/2024-01/orders.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/admin/api/${SHOPIFY_API_VERSION}/orders.json`,
       {
         method: "POST",
         headers: adminHeaders,
@@ -318,79 +321,6 @@ export async function createOrder(orderData) {
   }
 }
 
-/**
- * Simple version for testing
- */
-export async function createSimpleOrder(
-  items,
-  customerInfo,
-  shippingInfo,
-  paymentInfo
-) {
-  if (!SHOPIFY_STORE_DOMAIN || !SHOPIFY_ADMIN_TOKEN) {
-    throw new Error("Missing Shopify credentials");
-  }
-
-  const orderData = {
-    order: {
-      line_items: items.map((item) => ({
-        title: item.name,
-        quantity: item.quantity,
-        price: item.price.toString(),
-        properties: [{ name: "custom_id", value: item.id }],
-      })),
-      customer: {
-        first_name: customerInfo.firstName,
-        last_name: customerInfo.lastName || "",
-        email:
-          customerInfo.email || `customer-${Date.now()}@flowersheavenly.com`,
-        phone: customerInfo.phone,
-      },
-      shipping_address: {
-        first_name: customerInfo.firstName,
-        last_name: customerInfo.lastName || "",
-        address1: shippingInfo.address,
-        city: shippingInfo.city,
-        province: shippingInfo.province,
-        country: "Pakistan",
-        phone: customerInfo.phone,
-      },
-      billing_address: {
-        first_name: customerInfo.firstName,
-        last_name: customerInfo.lastName || "",
-        address1: shippingInfo.address,
-        city: shippingInfo.city,
-        province: shippingInfo.province,
-        country: "Pakistan",
-        phone: customerInfo.phone,
-      },
-      financial_status: "pending",
-      note: `Payment Method: ${paymentInfo.method}. Reference: ${
-        paymentInfo.reference || "COD"
-      }`,
-      tags: paymentInfo.method === "cod" ? "COD" : "Bank Transfer",
-    },
-  };
-
-  const response = await fetch(
-    `https://${SHOPIFY_STORE_DOMAIN}/admin/api/2024-01/orders.json`,
-    {
-      method: "POST",
-      headers: adminHeaders,
-      body: JSON.stringify(orderData),
-    }
-  );
-
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      result.errors ? JSON.stringify(result.errors) : "API error"
-    );
-  }
-
-  return result;
-}
 export async function getCustomerOrders(accessToken) {
   const query = `
     query getCustomerOrders($customerAccessToken: String!, $first: Int = 10) {
@@ -435,7 +365,7 @@ export async function getCustomerOrders(accessToken) {
 
   try {
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
       {
         method: "POST",
         headers: storefrontHeaders,
@@ -478,7 +408,7 @@ export async function loginCustomer(email, password) {
 
   try {
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
       {
         method: "POST",
         headers: storefrontHeaders,
@@ -524,7 +454,7 @@ export async function getCustomerData(accessToken) {
 
   try {
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
       {
         method: "POST",
         headers: storefrontHeaders,
@@ -613,7 +543,7 @@ export async function createCustomerInShopify(customerData) {
 
   try {
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
       {
         method: "POST",
         headers: storefrontHeaders,
@@ -656,7 +586,7 @@ export async function createCustomerWithInviteAdmin(input) {
   if (!SHOPIFY_STORE_DOMAIN || !SHOPIFY_ADMIN_TOKEN) {
     throw new Error("Shopify Admin API credentials not configured");
   }
-  const url = `https://${SHOPIFY_STORE_DOMAIN}/admin/api/2024-01/graphql.json`;
+  const url = `https://${SHOPIFY_STORE_DOMAIN}/admin/api/${SHOPIFY_API_VERSION}/graphql.json`;
 
   // 1) Create customer (Admin API – no password)
   const createMutation = `
@@ -751,7 +681,7 @@ export async function customerRecover(email) {
     }
   `;
   const response = await fetch(
-    `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+    `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
     {
       method: "POST",
       headers: storefrontHeaders,
@@ -795,7 +725,7 @@ export async function updateCustomerProfile(accessToken, updates) {
   if (updates.lastName != null) customer.lastName = updates.lastName;
   if (updates.phone != null) customer.phone = updates.phone === "" ? null : updates.phone;
   const response = await fetch(
-    `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+    `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
     {
       method: "POST",
       headers: storefrontHeaders,
@@ -837,7 +767,7 @@ export async function getCustomerAccessToken(email, password) {
   };
 
   const response = await fetch(
-    `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+    `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
     {
       method: "POST",
       headers: storefrontHeaders,
@@ -857,7 +787,7 @@ export async function fetchProductByHandle(handle) {
 
   const query = `
     query GetProductByHandle($handle: String!) {
-      productByHandle(handle: $handle) {
+      product(handle: $handle) {
         id
         title
         handle
@@ -916,7 +846,7 @@ export async function fetchProductByHandle(handle) {
 
   try {
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
       {
         method: "POST",
         headers: storefrontHeaders,
@@ -937,7 +867,7 @@ export async function fetchProductByHandle(handle) {
       return null;
     }
 
-    return result.data.productByHandle;
+    return result.data.product;
   } catch (error) {
     console.error(`Error fetching product ${handle}:`, error);
     return null;
@@ -972,7 +902,7 @@ export async function fetchShopifyCollections(first = 10) {
 
   try {
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
       {
         method: "POST",
         headers: storefrontHeaders,
@@ -1019,7 +949,7 @@ export async function getCollectionByHandle(handle) {
 
   const query = `
     query GetCollectionByHandle($handle: String!) {
-      collectionByHandle(handle: $handle) {
+      collection(handle: $handle) {
         id
         title
         handle
@@ -1035,7 +965,7 @@ export async function getCollectionByHandle(handle) {
 
   try {
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
       {
         method: "POST",
         headers: storefrontHeaders,
@@ -1056,7 +986,7 @@ export async function getCollectionByHandle(handle) {
       return null;
     }
 
-    const node = result.data?.collectionByHandle;
+    const node = result.data?.collection;
     if (!node) return null;
 
     return {
@@ -1119,7 +1049,7 @@ export async function getCollectionByHandle(handle) {
 
 //   try {
 //     const response = await fetch(
-//       `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+//       `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
 //       {
 //         method: "POST",
 //         headers: {
@@ -1183,7 +1113,7 @@ export async function fetchShopifyBlogs(first = 10) {
 
   try {
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
       {
         method: "POST",
         headers: storefrontHeaders,
@@ -1216,7 +1146,7 @@ export async function fetchShopifyBlogs(first = 10) {
 }
 
 // Fetch articles from a specific blog
-export async function fetchShopifyBlogArticles(blogHandle = "news", first = 50) {
+export async function fetchShopifyBlogArticles(blogHandle = BLOG_HANDLE, first = 50) {
   if (!SHOPIFY_STORE_DOMAIN || !SHOPIFY_STOREFRONT_TOKEN) {
     console.error("Missing Shopify environment variables");
     return [];
@@ -1224,7 +1154,7 @@ export async function fetchShopifyBlogArticles(blogHandle = "news", first = 50) 
 
   const query = `
     query GetBlogArticles($handle: String!, $first: Int!) {
-      blogByHandle(handle: $handle) {
+      blog(handle: $handle) {
         id
         title
         handle
@@ -1256,7 +1186,7 @@ export async function fetchShopifyBlogArticles(blogHandle = "news", first = 50) 
 
   try {
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
       {
         method: "POST",
         headers: storefrontHeaders,
@@ -1285,22 +1215,23 @@ export async function fetchShopifyBlogArticles(blogHandle = "news", first = 50) 
       return [];
     }
 
-    if (!result.data.blogByHandle) {
-      console.warn(`Blog with handle "${blogHandle}" not found.`);
-      // Try to fetch available blogs
+    if (!result.data.blog) {
+      // Blog handle not found: fall back to the store's first blog (only once)
       const availableBlogs = await fetchShopifyBlogs(10);
-      if (availableBlogs.length > 0) {
-        console.log("Available blogs:", availableBlogs);
-        console.log(`Try using blog handle: "${availableBlogs[0].handle}"`);
+      const fallbackHandle = availableBlogs[0]?.handle;
+      if (fallbackHandle && fallbackHandle !== blogHandle) {
+        console.warn(`Blog "${blogHandle}" not found, using "${fallbackHandle}" instead.`);
+        return fetchShopifyBlogArticles(fallbackHandle, first);
       }
+      console.warn(`Blog "${blogHandle}" not found and no other blog is available.`);
       return [];
     }
 
-    const articlesData = result.data.blogByHandle.articles.edges;
-    console.log(`Found ${articlesData.length} articles in blog "${result.data.blogByHandle.title}" (handle: "${result.data.blogByHandle.handle}")`);
+    const articlesData = result.data.blog.articles.edges;
+    console.log(`Found ${articlesData.length} articles in blog "${result.data.blog.title}" (handle: "${result.data.blog.handle}")`);
     
     if (articlesData.length === 0) {
-      console.warn(`Blog "${result.data.blogByHandle.title}" exists but has no published articles.`);
+      console.warn(`Blog "${result.data.blog.title}" exists but has no published articles.`);
     }
 
     // Transform Shopify articles to match the expected blog post format
@@ -1337,6 +1268,8 @@ export async function fetchShopifyBlogArticles(blogHandle = "news", first = 50) 
         category: category,
         tags: article.tags || [],
         image: article.image?.url || "https://images.unsplash.com/photo-1518895312237-a9e23508077d?w=600",
+        imageAlt: article.image?.altText || article.title,
+        publishedAt: article.publishedAt || null,
         featured: article.tags?.some(tag => tag.toLowerCase().includes("featured")) || false,
       };
     });
@@ -1358,7 +1291,7 @@ export async function fetchShopifyArticleByHandle(blogHandle, articleHandle) {
 
   const query = `
     query GetArticle($blogHandle: String!, $articleHandle: String!) {
-      blogByHandle(handle: $blogHandle) {
+      blog(handle: $blogHandle) {
         id
         title
         articleByHandle(handle: $articleHandle) {
@@ -1385,7 +1318,7 @@ export async function fetchShopifyArticleByHandle(blogHandle, articleHandle) {
 
   try {
     const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/api/2024-01/graphql.json`,
+      `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
       {
         method: "POST",
         headers: storefrontHeaders,
@@ -1409,11 +1342,21 @@ export async function fetchShopifyArticleByHandle(blogHandle, articleHandle) {
       return null;
     }
 
-    if (!result.data.blogByHandle?.articleByHandle) {
+    if (!result.data.blog) {
+      // Blog handle not found: look for the article in the store's first blog (only once)
+      const availableBlogs = await fetchShopifyBlogs(10);
+      const fallbackHandle = availableBlogs[0]?.handle;
+      if (fallbackHandle && fallbackHandle !== blogHandle) {
+        return fetchShopifyArticleByHandle(fallbackHandle, articleHandle);
+      }
       return null;
     }
 
-    const article = result.data.blogByHandle.articleByHandle;
+    if (!result.data.blog.articleByHandle) {
+      return null;
+    }
+
+    const article = result.data.blog.articleByHandle;
     const publishedDate = new Date(article.publishedAt);
     const formattedDate = publishedDate.toLocaleDateString("en-US", {
       year: "numeric",
@@ -1443,6 +1386,8 @@ export async function fetchShopifyArticleByHandle(blogHandle, articleHandle) {
       category: category,
       tags: article.tags || [],
       image: article.image?.url || "https://images.unsplash.com/photo-1518895312237-a9e23508077d?w=600",
+      imageAlt: article.image?.altText || article.title,
+      publishedAt: article.publishedAt || null,
       featured: article.tags?.some(tag => tag.toLowerCase().includes("featured")) || false,
     };
   } catch (error) {

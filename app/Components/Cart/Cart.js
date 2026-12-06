@@ -9,11 +9,11 @@ import {
   Minus,
   ChevronRight,
   Shield,
-  Package,
   CreditCard,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { DELIVERY_FEE } from "../../lib/storeConfig";
 
 const CartSidebar = () => {
   const {
@@ -33,9 +33,9 @@ const CartSidebar = () => {
   }, []);
 
   const subtotal = getCartTotal();
-  const shipping = subtotal > 100 ? 0 : 9.99;
-  const tax = subtotal * 0.08;
-  const total = subtotal + shipping + tax;
+  // Same flat delivery fee as checkout; no tax is added
+  const shipping = DELIVERY_FEE;
+  const total = subtotal + shipping;
 
   useEffect(() => {
     const handleEscape = (e) => {
@@ -191,7 +191,7 @@ const CartSidebar = () => {
                         </button>
                       </div>
                       <span className="font-bold text-stone-700 text-sm md:text-base">
-                        {(item.price * item.quantity).toFixed(2)}
+                        PKR {(item.price * item.quantity).toFixed(2)}
                       </span>
                     </div>
                   </div>
@@ -220,25 +220,15 @@ const CartSidebar = () => {
                   Subtotal
                 </span>
                 <span className="font-medium text-stone-800 text-sm md:text-base">
-                  {subtotal.toFixed(2)}
+                  PKR {subtotal.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-stone-700 text-sm md:text-base">
-                  Shipping
+                  Delivery
                 </span>
-                <span
-                  className={`font-medium text-sm md:text-base ${
-                    shipping === 0 ? "text-emerald-600" : "text-stone-800"
-                  }`}
-                >
-                  {shipping === 0 ? "FREE" : `${shipping.toFixed(2)}`}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-stone-700 text-sm md:text-base">Tax</span>
                 <span className="font-medium text-stone-800 text-sm md:text-base">
-                  {tax.toFixed(2)}
+                  PKR {shipping.toFixed(2)}
                 </span>
               </div>
               <div className="border-t border-stone-200 pt-3 mt-2">
@@ -247,28 +237,10 @@ const CartSidebar = () => {
                     Total
                   </span>
                   <span className="text-xl md:text-2xl font-bold text-stone-800">
-                    {total.toFixed(2)}
+                    PKR {total.toFixed(2)}
                   </span>
                 </div>
               </div>
-
-              {/* Free Shipping Progress */}
-              {subtotal < 100 && (
-                <div className="mt-3 p-3 bg-amber-50 rounded-xl border border-amber-100">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Package className="text-amber-600" size={14} />
-                    <span className="text-xs md:text-sm font-medium text-amber-800">
-                      {(100 - subtotal).toFixed(2)} away from free shipping!
-                    </span>
-                  </div>
-                  <div className="h-1.5 bg-amber-100 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-amber-500 rounded-full"
-                      style={{ width: `${(subtotal / 100) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Action Buttons */}

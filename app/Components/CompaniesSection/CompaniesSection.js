@@ -1,21 +1,23 @@
 import React from "react";
 import { fetchShopifyCollections } from "../../lib/shopify";
+import { HOME_COLLECTION_CARDS, orderCollections } from "../../lib/storeConfig";
 import Image from "next/image";
 import { ArrowRight, ChevronRight } from "lucide-react";
 
 export default async function CollectionsSection() {
   // Fetch with timeout to prevent blocking server response
   const collections = await Promise.race([
-    fetchShopifyCollections(4),
-    new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Timeout')), 5000)
-    )
+    fetchShopifyCollections(50),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Timeout")), 5000)
+    ),
   ]).catch(() => []); // Return empty array on timeout/error
 
-  const collectionData =
-    collections.length > 0
-      ? collections
-      : [];
+  // Show the four collections chosen in storeConfig (others fill in if missing)
+  const collectionData = orderCollections(
+    collections,
+    HOME_COLLECTION_CARDS
+  ).slice(0, 4);
 
   return (
     <section className="py-20 bg-gradient-to-b from-stone-50 to-white">
@@ -41,7 +43,7 @@ export default async function CollectionsSection() {
               <div key={collection.id} className="group">
                 {/* Collection Card */}
                 <a
-                  href={`/allproducts?category=${collectionHandle}`}
+                  href={`/collections/${collectionHandle}`}
                   className="block relative h-96 rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
                 >
                   {/* Background Image/Color */}

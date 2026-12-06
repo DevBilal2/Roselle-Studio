@@ -14,8 +14,9 @@ import {
 } from "lucide-react";
 import BlogCard from "../Components/BlogCard";
 import { fetchShopifyBlogArticles, fetchShopifyBlogs } from "../lib/shopify";
+import { BLOG_HANDLE } from "../lib/storeConfig";
 
-export default function BlogPage({ blogHandle = "elor-scents-blog" }) {
+export default function BlogPage({ blogHandle = BLOG_HANDLE }) {
   const [blogPosts, setBlogPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("All");

@@ -7,153 +7,35 @@ import {
   fetchShopifyCollections,
   fetchShopifyProducts,
 } from "../../lib/shopify";
+import { HOME_PRODUCT_ROWS, orderCollections } from "../../lib/storeConfig";
 import { Flower2, ShoppingBag, ChevronRight } from "lucide-react";
+
+const MAX_ROWS = 4;
 
 const Products = async () => {
   // Fetch collections from Shopify with timeout to prevent blocking
   const shopifyCollections = await Promise.race([
-    fetchShopifyCollections(4),
-    new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Timeout')), 5000)
-    )
+    fetchShopifyCollections(50),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Timeout")), 5000)
+    ),
   ]).catch(() => []); // Return empty array on timeout/error
 
-  // If no Shopify collections, use fallback data
-  let collectionsData =
-    shopifyCollections.length > 0
-      ? shopifyCollections
-      : [
-          {
-            id: "1",
-            title: "Wedding Collection",
-            handle: "wedding",
-            description: "Elegant arrangements for weddings",
-            products: [
-              {
-                id: "101",
-                Heading: "Bridal Bouquet",
-                description:
-                  "Custom bridal bouquet with white roses and peonies",
-                price: "$129.99",
-                tags: ["Wedding", "Bridal", "Premium"],
-                inStock: true,
-                category: "Wedding",
-              },
-              {
-                id: "102",
-                Heading: "Boutonniere Set",
-                description:
-                  "Matching boutonnieres for the groom and groomsmen",
-                price: "$59.99",
-                tags: ["Wedding", "Groom", "Formal"],
-                inStock: true,
-                category: "Wedding",
-              },
-              {
-                id: "103",
-                Heading: "Centerpieces",
-                description: "Elegant table centerpieces for reception",
-                price: "$89.99",
-                tags: ["Wedding", "Decor", "Reception"],
-                inStock: true,
-                category: "Wedding",
-              },
-              {
-                id: "104",
-                Heading: "Flower Crown",
-                description: "Delicate floral crown for brides",
-                price: "$79.99",
-                tags: ["Wedding", "Bridal", "Accessories"],
-                inStock: true,
-                category: "Wedding",
-              },
-            ],
-          },
-          {
-            id: "2",
-            title: "Seasonal Blooms",
-            handle: "seasonal",
-            description: "Fresh seasonal flowers",
-            products: [
-              {
-                id: "201",
-                Heading: "Spring Tulips",
-                description: "Bright tulip arrangement for spring",
-                price: "$49.99",
-                tags: ["Seasonal", "Spring", "Fresh"],
-                inStock: true,
-                category: "Seasonal",
-              },
-              {
-                id: "202",
-                Heading: "Autumn Sunflowers",
-                description: "Cheerful sunflower bouquet",
-                price: "$39.99",
-                tags: ["Seasonal", "Autumn", "Sunflowers"],
-                inStock: true,
-                category: "Seasonal",
-              },
-              {
-                id: "203",
-                Heading: "Winter Poinsettias",
-                description: "Festive winter arrangement",
-                price: "$59.99",
-                tags: ["Seasonal", "Winter", "Holiday"],
-                inStock: true,
-                category: "Seasonal",
-              },
-              {
-                id: "204",
-                Heading: "Summer Lilies",
-                description: "Fresh summer lily bouquet",
-                price: "$44.99",
-                tags: ["Seasonal", "Summer", "Lilies"],
-                inStock: true,
-                category: "Seasonal",
-              },
-            ],
-          },
-          {
-            id: "3",
-            title: "Premium Arrangements",
-            handle: "premium",
-            description: "Premium floral designs",
-            products: [],
-          },
-          {
-            id: "4",
-            title: "Home Decor",
-            handle: "home-decor",
-            description: "Floral decor for living spaces",
-            products: [],
-          },
-        ];
-
-  // If we have real Shopify collections, fetch products for each collection
-  if (shopifyCollections.length > 0) {
-    for (const collection of collectionsData) {
-      if (collection.handle) {
-        try {
-          const products = await fetchShopifyProducts(4, collection.handle);
-          collection.products = products;
-        } catch (error) {
-          console.error(
-            `Error fetching products for ${collection.title}:`,
-            error
-          );
-          collection.products = [];
-        }
+  // Featured collections first (order set in storeConfig), then the rest.
+  // Only real Shopify products are shown; no placeholder data.
+  const candidates = orderCollections(shopifyCollections, HOME_PRODUCT_ROWS);
+  const collectionsWithProducts = [];
+  for (const collection of candidates.slice(0, MAX_ROWS * 2)) {
+    if (collectionsWithProducts.length >= MAX_ROWS) break;
+    try {
+      const products = await fetchShopifyProducts(4, collection.handle);
+      if (products.length > 0) {
+        collectionsWithProducts.push({ ...collection, products });
       }
+    } catch (error) {
+      console.error(`Error fetching products for ${collection.title}:`, error);
     }
   }
-
-  // Filter out collections with no products
-  const collectionsWithProducts = collectionsData.filter(
-    (collection) =>
-      collection.products &&
-      Array.isArray(collection.products) &&
-      collection.products.length > 0
-  );
 
   // If no collections have products, show a fallback message
   if (collectionsWithProducts.length === 0) {
@@ -242,7 +124,7 @@ const Products = async () => {
 
                 {collection.handle && (
                   <a
-                    href={`/allproducts?category=${collection.handle}`}
+                    href={`/collections/${collection.handle}`}
                     className="group inline-flex items-center gap-2 text-stone-800 hover:text-stone-900 font-medium"
                   >
                     <span>View Collection</span>

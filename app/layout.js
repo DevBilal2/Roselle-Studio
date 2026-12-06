@@ -2,6 +2,7 @@ import { CartProvider } from "./context/CartContext";
 import dynamic from "next/dynamic";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { SITE_URL } from "./lib/storeConfig";
 import "./globals.css";
 
 // Use ClientOnlyWrapper for client-only components (handles ssr: false internally)
@@ -41,8 +42,6 @@ const geistMono = Geist_Mono({
   display: "swap",
   preload: false,
 });
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.roselle.com.pk";
 
 export const viewport = {
   width: "device-width",

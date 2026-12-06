@@ -44,6 +44,12 @@ export default async function ProductPage({ params }) {
 
   // Transform Shopify data to match component structure
   const firstVariantId = product.variants?.edges?.[0]?.node?.id || null;
+  const priceAmount = parseFloat(product.priceRange?.minVariantPrice?.amount || "0");
+  const compareAtAmount = parseFloat(
+    product.compareAtPriceRange?.maxVariantPrice?.amount || "0"
+  );
+  const currency = product.priceRange?.minVariantPrice?.currencyCode || "PKR";
+  const onSale = compareAtAmount > priceAmount && priceAmount > 0;
   const transformedProduct = {
     id: product.id,
     variantId: firstVariantId,
@@ -54,22 +60,19 @@ export default async function ProductPage({ params }) {
     brand: product.vendor || "Roselle Studio",
     image: product.featuredImage?.url,
     images: product.images?.edges?.map((edge) => edge.node.url) || [],
-    price: `$${product.priceRange?.minVariantPrice?.amount || "0"}`,
-    originalPrice: product.compareAtPrice ? `$${product.compareAtPrice}` : null,
+    // Plain amounts; ProductDetail formats them as "Rs."
+    price: String(priceAmount),
+    currency,
+    originalPrice: onSale ? String(compareAtAmount) : null,
     tags: product.tags || [],
     colors: product.options?.find((opt) => opt.name === "Color")?.values || [],
     sizes: product.options?.find((opt) => opt.name === "Size")?.values || [],
     isNew: product.tags?.includes("new") || false,
     bestSeller: product.tags?.includes("best-seller") || false,
-    discount: product.compareAtPrice
-      ? Math.round(
-          (1 -
-            parseFloat(product.priceRange?.minVariantPrice?.amount) /
-              parseFloat(product.compareAtPrice)) *
-            100
-        )
+    discount: onSale
+      ? Math.round((1 - priceAmount / compareAtAmount) * 100)
       : null,
-    shipping: "Free delivery on orders over $50",
+    shipping: "Delivery across Lahore and Pakistan",
     inStock: product.variants?.edges[0]?.node?.availableForSale || false,
   };
 

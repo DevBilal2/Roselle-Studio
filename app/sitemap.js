@@ -3,9 +3,9 @@ import {
   fetchShopifyCollections,
   fetchShopifyBlogArticles,
 } from "./lib/shopify";
+import { BLOG_HANDLE, SITE_URL } from "./lib/storeConfig";
 
-const BLOG_HANDLE = "elor-scents-blog";
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.roselle.com.pk";
+const BASE_URL = SITE_URL;
 
 export default async function sitemap() {
   const staticRoutes = [

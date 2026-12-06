@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/app/context/CartContext";
+import { formatProductPrice } from "@/app/lib/formatProductPrice";
 import {
   ShoppingBag,
   Heart,
@@ -279,16 +280,21 @@ export default function ProductDetail({ product }) {
             <div className="mb-6">
               <div className="flex items-baseline gap-3">
                 <span className="text-4xl md:text-5xl font-bold text-stone-800">
-                  {product.price}
+                  {formatProductPrice(product)}
                 </span>
                 {product.originalPrice && (
                   <>
                     <span className="text-xl text-stone-400 line-through">
-                      {product.originalPrice}
+                      {formatProductPrice({
+                        price: product.originalPrice,
+                        currency: product.currency,
+                      })}
                     </span>
-                    <span className="px-3 py-1 bg-stone-100 text-stone-700 text-sm font-medium rounded-full border border-stone-200">
-                      Save {product.discount || "20"}%
-                    </span>
+                    {product.discount > 0 && (
+                      <span className="px-3 py-1 bg-stone-100 text-stone-700 text-sm font-medium rounded-full border border-stone-200">
+                        Save {product.discount}%
+                      </span>
+                    )}
                   </>
                 )}
               </div>
@@ -376,7 +382,7 @@ export default function ProductDetail({ product }) {
                 className="w-full py-4 bg-stone-800 text-white rounded-full hover:bg-stone-900 transition-all duration-300 shadow-sm hover:shadow-md font-semibold flex items-center justify-center gap-3 border border-stone-900"
               >
                 <ShoppingBag size={22} />
-                <span>Add to Cart • {product.price}</span>
+                <span>Add to Cart • {formatProductPrice(product)}</span>
               </button>
             </div>
 

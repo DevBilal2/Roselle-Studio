@@ -4,8 +4,9 @@ import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import BlogCard from "./BlogCard";
 import { fetchShopifyBlogArticles, fetchShopifyBlogs } from "../lib/shopify";
+import { BLOG_HANDLE } from "../lib/storeConfig";
 
-const CompactBlogSection = async ({ showTitle = true, limit = 3, blogHandle = "elor-scents-blog" }) => {
+const CompactBlogSection = async ({ showTitle = true, limit = 3, blogHandle = BLOG_HANDLE }) => {
   // Fetch blog posts on the server (non-blocking with timeout)
   let blogPosts = [];
   

@@ -107,7 +107,7 @@ export default async function CollectionPage({ params }) {
           <div className="mt-16 pt-10 border-t border-stone-200">
             {collection.descriptionHtml ? (
               <div
-                className="prose prose-xl prose-stone max-w-3xl text-stone-600 text-lg md:text-xl [&_p]:text-lg [&_p]:md:text-xl [&_h1]:text-3xl [&_h2]:text-2xl [&_h3]:text-xl"
+                className="rich-text max-w-3xl text-stone-600 text-lg md:text-xl"
                 dangerouslySetInnerHTML={{ __html: collection.descriptionHtml }}
               />
             ) : (
