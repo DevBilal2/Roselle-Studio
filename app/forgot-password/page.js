@@ -3,8 +3,19 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Mail, ArrowRight, ChevronLeft, KeyRound } from "lucide-react";
 import { customerRecover } from "../lib/shopify";
+import { USES_SHOPIFY_SIGN_IN } from "../lib/auth";
+import ShopifySignIn from "../Components/ShopifySignIn";
 
 export default function ForgotPasswordPage() {
+  return USES_SHOPIFY_SIGN_IN ? (
+    <ShopifySignIn mode="forgot" />
+  ) : (
+    <PasswordResetRequestPage />
+  );
+}
+
+// Only needed for the older sign-in, where customers have a password.
+function PasswordResetRequestPage() {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [sent, setSent] = useState(false);

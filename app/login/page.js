@@ -11,10 +11,20 @@ import {
   EyeOff,
   ChevronLeft,
 } from "lucide-react";
-import { checkAuthStatus } from "../lib/auth";
+import { checkAuthStatus, USES_SHOPIFY_SIGN_IN } from "../lib/auth";
 import { loginCustomer, getCustomerData } from "../lib/shopify";
+import ShopifySignIn from "../Components/ShopifySignIn";
 
 export default function LoginPage() {
+  return USES_SHOPIFY_SIGN_IN ? (
+    <ShopifySignIn mode="login" />
+  ) : (
+    <PasswordLoginPage />
+  );
+}
+
+// The older sign-in: an email and a password.
+function PasswordLoginPage() {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
   const [showPassword, setShowPassword] = useState(false);

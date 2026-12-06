@@ -19,7 +19,13 @@ import {
   Truck,
   AlertCircle,
 } from "lucide-react";
-import { checkAuthStatus, logout } from "../lib/auth";
+import {
+  checkAuthStatus,
+  logout,
+  USES_SHOPIFY_SIGN_IN,
+  saveSignedInCustomer,
+  forgetSignedInCustomer,
+} from "../lib/auth";
 import {
   getCustomerOrders,
   updateCustomerProfile,
@@ -38,23 +44,62 @@ export default function AccountPage() {
   const [editForm, setEditForm] = useState({});
   // "idle" | "sending" | "sent" | "error"
   const [passwordEmail, setPasswordEmail] = useState("idle");
+  // Shopify sign-in only: the account or its orders couldn't be loaded.
+  const [loadError, setLoadError] = useState(false);
+  const [ordersUnavailable, setOrdersUnavailable] = useState(false);
 
   useEffect(() => {
-    const authUser = checkAuthStatus();
+    const showCustomer = (customer) => {
+      setUser(customer);
+      setEditForm({
+        firstName: customer.firstName || "",
+        lastName: customer.lastName || "",
+        email: customer.email || "",
+        phone: customer.phone || "Not provided",
+      });
+      setIsLoading(false);
+    };
 
-    if (!authUser) {
-      router.push("/register");
+    if (!USES_SHOPIFY_SIGN_IN) {
+      const authUser = checkAuthStatus();
+      if (!authUser) {
+        router.push("/register");
+        return;
+      }
+      showCustomer(authUser);
       return;
     }
 
-    setUser(authUser);
-    setEditForm({
-      firstName: authUser.firstName || "",
-      lastName: authUser.lastName || "",
-      email: authUser.email || "",
-      phone: authUser.phone || "Not provided",
-    });
-    setIsLoading(false);
+    // Shopify sign-in: the server knows who is signed in (from its cookies)
+    // and sends the profile and orders together.
+    let cancelled = false;
+    fetch("/api/customer/account", { cache: "no-store" })
+      .then(async (response) => {
+        if (cancelled) return;
+        if (response.status === 401) {
+          forgetSignedInCustomer();
+          router.replace("/login");
+          return;
+        }
+        const data = response.ok ? await response.json() : null;
+        if (!data?.customer) {
+          setLoadError(true);
+          setIsLoading(false);
+          return;
+        }
+        setOrders(data.orders || []);
+        setOrdersUnavailable(data.ordersLoaded === false);
+        showCustomer(saveSignedInCustomer(data.customer));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setLoadError(true);
+        setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   useEffect(() => {
@@ -76,8 +121,9 @@ export default function AccountPage() {
   }, [activeTab, user, orders.length]);
 
   const handleLogout = () => {
+    // With Shopify sign-in, logout() leaves for Shopify's sign-out page.
     logout();
-    router.push("/login");
+    if (!USES_SHOPIFY_SIGN_IN) router.push("/login");
   };
 
   // Passwords are changed through the emailed link, the same one
@@ -94,6 +140,42 @@ export default function AccountPage() {
   };
 
   const handleSaveProfile = async () => {
+    if (USES_SHOPIFY_SIGN_IN) {
+      // Shopify only lets the name be changed here.
+      try {
+        const response = await fetch("/api/customer/account", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            firstName: editForm.firstName,
+            lastName: editForm.lastName,
+          }),
+        });
+        if (response.status === 401) {
+          forgetSignedInCustomer();
+          router.replace("/login");
+          return;
+        }
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data?.customer) {
+          throw new Error(
+            data?.error && data.error !== "unavailable"
+              ? data.error
+              : "Please try again."
+          );
+        }
+        setUser(saveSignedInCustomer({ ...user, ...data.customer }));
+        setIsEditing(false);
+        alert("Profile updated successfully!");
+      } catch (err) {
+        alert(
+          "Could not update your profile: " +
+            (err.message || "Please try again.")
+        );
+      }
+      return;
+    }
+
     const updatedUser = { ...user, ...editForm };
     if (user.accessToken) {
       try {
@@ -201,6 +283,23 @@ export default function AccountPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-stone-50/30 to-white flex items-center justify-center">
         <div className="text-stone-600 text-xl">Loading...</div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-stone-50/30 to-white flex flex-col items-center justify-center gap-4 px-4 text-center">
+        <p className="text-stone-700 text-lg">
+          We couldn&apos;t load your account. Please try again.
+        </p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="px-6 py-3 bg-stone-800 text-white rounded-full hover:bg-stone-900 transition-all font-medium border border-stone-900"
+        >
+          Try again
+        </button>
       </div>
     );
   }
@@ -369,7 +468,7 @@ export default function AccountPage() {
                       <label className="block text-sm font-medium text-stone-700 mb-2">
                         Email Address
                       </label>
-                      {isEditing ? (
+                      {isEditing && !USES_SHOPIFY_SIGN_IN ? (
                         <input
                           type="email"
                           value={editForm.email}
@@ -391,7 +490,7 @@ export default function AccountPage() {
                       <label className="block text-sm font-medium text-stone-700 mb-2">
                         Phone Number
                       </label>
-                      {isEditing ? (
+                      {isEditing && !USES_SHOPIFY_SIGN_IN ? (
                         <input
                           type="tel"
                           value={editForm.phone}
@@ -403,7 +502,9 @@ export default function AccountPage() {
                       ) : (
                         <div className="px-4 py-3 border border-stone-200 rounded-xl bg-stone-50 flex items-center gap-2">
                           <Phone className="text-stone-500" size={16} />
-                          <p className="text-stone-800">{user.phone}</p>
+                          <p className="text-stone-800">
+                            {user.phone || "Not provided"}
+                          </p>
                         </div>
                       )}
                     </div>
@@ -416,14 +517,16 @@ export default function AccountPage() {
                       <div className="px-4 py-3 border border-stone-200 rounded-xl bg-stone-50 flex items-center gap-2">
                         <Calendar className="text-stone-500" size={16} />
                         <p className="text-stone-800">
-                          {new Date(user.createdAt).toLocaleDateString(
-                            "en-US",
-                            {
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            }
-                          )}
+                          {user.createdAt
+                            ? new Date(user.createdAt).toLocaleDateString(
+                                "en-US",
+                                {
+                                  year: "numeric",
+                                  month: "long",
+                                  day: "numeric",
+                                }
+                              )
+                            : "Not available"}
                         </p>
                       </div>
                     </div>
@@ -432,6 +535,12 @@ export default function AccountPage() {
                   {/* Save Button */}
                   {isEditing && (
                     <div className="pt-6 border-t border-stone-200">
+                      {USES_SHOPIFY_SIGN_IN && (
+                        <p className="text-stone-600 text-sm mb-4">
+                          You can change your name here. To change your email
+                          or phone number, please contact us.
+                        </p>
+                      )}
                       <button
                         onClick={handleSaveProfile}
                         className="px-6 py-3 bg-stone-800 text-white rounded-full hover:bg-stone-900 transition-all flex items-center gap-2 font-medium border border-stone-900"
@@ -538,6 +647,14 @@ export default function AccountPage() {
                       );
                     })}
                   </div>
+                ) : ordersUnavailable ? (
+                  <p
+                    role="alert"
+                    className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm"
+                  >
+                    We couldn&apos;t load your orders right now. Please try
+                    again in a few minutes.
+                  </p>
                 ) : (
                   <div className="text-center py-12">
                     <Package
@@ -604,19 +721,28 @@ export default function AccountPage() {
                     <h3 className="font-medium text-stone-800 mb-3">
                       Password
                     </h3>
-                    <p className="text-stone-600 text-sm mb-4">
-                      We&apos;ll email you a link to set a new password.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleChangePassword}
-                      disabled={passwordEmail === "sending"}
-                      className="px-4 py-2 border border-stone-300 text-stone-700 rounded-full hover:bg-stone-50 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
-                    >
-                      {passwordEmail === "sending"
-                        ? "Sending..."
-                        : "Change Password"}
-                    </button>
+                    {USES_SHOPIFY_SIGN_IN ? (
+                      <p className="text-stone-600 text-sm">
+                        You sign in with a one-time code sent to your email, so
+                        there is no password to change.
+                      </p>
+                    ) : (
+                      <>
+                        <p className="text-stone-600 text-sm mb-4">
+                          We&apos;ll email you a link to set a new password.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleChangePassword}
+                          disabled={passwordEmail === "sending"}
+                          className="px-4 py-2 border border-stone-300 text-stone-700 rounded-full hover:bg-stone-50 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+                        >
+                          {passwordEmail === "sending"
+                            ? "Sending..."
+                            : "Change Password"}
+                        </button>
+                      </>
+                    )}
                     {passwordEmail === "sent" && (
                       <p
                         role="status"

@@ -7,7 +7,7 @@ import CartButton from "./CartButton";
 import FeaturedProductsDropdown from "../FeaturedProductDropdown";
 import Link from "next/link";
 import Image from "next/image";
-import { checkAuthStatus } from "../../lib/auth";
+import { checkAuthStatus, AUTH_CHANGE_EVENT } from "../../lib/auth";
 import {
   Home,
   Info,
@@ -30,7 +30,11 @@ export default function NavBar({ className, ulClassName }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   useEffect(() => {
     setMounted(true);
-    setIsLoggedIn(!!checkAuthStatus());
+    const refresh = () => setIsLoggedIn(!!checkAuthStatus());
+    refresh();
+    // Redraw the account link when someone signs in or out on this page.
+    window.addEventListener(AUTH_CHANGE_EVENT, refresh);
+    return () => window.removeEventListener(AUTH_CHANGE_EVENT, refresh);
   }, []);
 
   // Use static values until after mount to avoid server/client hydration mismatch
