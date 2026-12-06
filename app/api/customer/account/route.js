@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   clearSessionCookies,
   customerAccountsEnabled,
+  getCustomerId,
   getSession,
   isSignedOutError,
   loadAccount,
@@ -10,6 +11,7 @@ import {
   siteOrigin,
   updateCustomerName,
 } from "../../../lib/customerAccount";
+import { closeCustomerAccount } from "../../../lib/shopify";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +52,12 @@ async function withCustomer(request, work) {
     }
 
     const response = json(body);
-    if (refreshed) setSessionCookies(response, session);
+    if (body?.signedIn === false) {
+      // The account was just deleted: end the session here too.
+      clearSessionCookies(response);
+    } else if (refreshed) {
+      setSessionCookies(response, session);
+    }
     return response;
   } catch (error) {
     if (isSignedOutError(error)) return signedOut();
@@ -94,4 +101,31 @@ export async function POST(request) {
     signedIn: true,
     customer: await updateCustomerName(session.accessToken, name),
   }));
+}
+
+/**
+ * DELETE /api/customer/account { confirm: "delete" }: closes the signed-in
+ * customer's own account. Answers with outcome "deleted" (gone now) or
+ * "requested" (they have orders, so their details are removed later).
+ */
+export async function DELETE(request) {
+  // Only this site's own pages may ask for this.
+  const origin = request.headers.get("origin");
+  if (origin && origin !== siteOrigin(request)) {
+    return json({ error: "forbidden" }, 403);
+  }
+
+  const body = await request.json().catch(() => null);
+  if (body?.confirm !== "delete") {
+    return json({ error: "Please confirm that you want to delete your account." }, 400);
+  }
+
+  return withCustomer(request, async (session) => {
+    // Shopify says who is signed in; the page never names the customer.
+    const customerId = await getCustomerId(session.accessToken);
+    const outcome = await closeCustomerAccount(customerId);
+    return outcome === "deleted"
+      ? { signedIn: false, outcome: "deleted" }
+      : { signedIn: true, outcome: "requested" };
+  });
 }

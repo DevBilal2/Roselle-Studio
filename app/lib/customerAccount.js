@@ -477,6 +477,21 @@ export async function loadAccount(accessToken, idToken) {
   };
 }
 
+/** The signed-in customer's Shopify ID, asked from Shopify with their own token. */
+export async function getCustomerId(accessToken) {
+  const data = await customerAccountQuery(
+    accessToken,
+    `query RoselleCustomerId { customer { id } }`
+  );
+  const id = data?.customer?.id;
+  if (!id) {
+    const error = new Error("Shopify returned no customer");
+    error.status = 502;
+    throw error;
+  }
+  return id;
+}
+
 /** Saves the customer's name. Shopify's API only lets names be changed here. */
 export async function updateCustomerName(accessToken, { firstName, lastName }) {
   const data = await customerAccountQuery(accessToken, UPDATE_MUTATION, {

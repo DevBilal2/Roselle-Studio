@@ -737,6 +737,109 @@ function formatPhoneForShopify(phone) {
   return "+" + digits;
 }
 
+/** One Admin API GraphQL request. Server only. */
+async function adminGraphql(query, variables) {
+  const send = async () =>
+    fetch(
+      `https://${SHOPIFY_STORE_DOMAIN}/admin/api/${SHOPIFY_API_VERSION}/graphql.json`,
+      {
+        method: "POST",
+        headers: await getAdminHeaders(),
+        body: JSON.stringify({ query, variables }),
+        cache: "no-store",
+      }
+    );
+
+  let response = await send();
+  if (response.status === 401 && HAS_ADMIN_CLIENT_CREDENTIALS) {
+    // The 24-hour token ran out early: fetch a new one and try once more.
+    cachedAdminToken = null;
+    response = await send();
+  }
+
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) {
+    throw new Error(`Shopify Admin API answered ${response.status}`);
+  }
+  if (result.errors?.length) {
+    throw new Error(result.errors[0].message || "Shopify Admin API error");
+  }
+  return result.data;
+}
+
+/** Put on a customer who asked to delete their account but has orders. */
+export const DELETE_REQUESTED_TAG = "delete-requested";
+
+/**
+ * Closes a customer's account at their own request. Server only, and only
+ * called with the ID Shopify gave for the signed-in customer.
+ *
+ * Shopify only deletes customers who have never ordered, so:
+ *  - No orders: the customer is deleted straight away. Returns "deleted".
+ *  - Has orders: Shopify is asked to erase their personal details, which it
+ *    does a few days later while keeping the order records. Returns
+ *    "erasure-requested". This needs the app permission
+ *    write_customer_data_erasure.
+ *  - Without that permission the customer is tagged "delete-requested", so the
+ *    shop can erase them by hand in Shopify admin. Returns "marked".
+ */
+export async function closeCustomerAccount(customerId) {
+  if (!adminCredentialsConfigured()) {
+    throw new Error("Shopify Admin API credentials not configured");
+  }
+  if (!/^gid:\/\/shopify\/Customer\/\d+$/.test(String(customerId))) {
+    throw new Error("Not a Shopify customer ID");
+  }
+
+  const deleted = await adminGraphql(
+    `mutation RoselleCustomerDelete($id: ID!) {
+      customerDelete(input: { id: $id }) {
+        deletedCustomerId
+        userErrors { field message }
+      }
+    }`,
+    { id: customerId }
+  );
+  if (deleted?.customerDelete?.deletedCustomerId) return "deleted";
+
+  try {
+    const erasure = await adminGraphql(
+      `mutation RoselleCustomerErase($customerId: ID!) {
+        customerRequestDataErasure(customerId: $customerId) {
+          customerId
+          userErrors { field message }
+        }
+      }`,
+      { customerId }
+    );
+    const payload = erasure?.customerRequestDataErasure;
+    if (payload?.customerId && !payload.userErrors?.length) {
+      return "erasure-requested";
+    }
+  } catch {
+    // The app isn't allowed to ask for this: fall through and tag instead.
+  }
+
+  const tagged = await adminGraphql(
+    `mutation RoselleCustomerMark($id: ID!, $tags: [String!]!) {
+      tagsAdd(id: $id, tags: $tags) {
+        node { id }
+        userErrors { field message }
+      }
+    }`,
+    { id: customerId, tags: [DELETE_REQUESTED_TAG] }
+  );
+  const tagErrors = tagged?.tagsAdd?.userErrors || [];
+  if (tagErrors.length > 0 || !tagged?.tagsAdd?.node?.id) {
+    throw new Error(
+      `Could not record the delete request: ${
+        tagErrors.map((e) => e.message).join(", ") || "no answer from Shopify"
+      }`
+    );
+  }
+  return "marked";
+}
+
 /** Send password recovery email to customer (Storefront API) */
 export async function customerRecover(email) {
   if (!SHOPIFY_STORE_DOMAIN || !SHOPIFY_STOREFRONT_TOKEN) {
