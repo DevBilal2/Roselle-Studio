@@ -49,6 +49,11 @@ export default function AccountPage() {
   const [ordersUnavailable, setOrdersUnavailable] = useState(false);
   // "idle" | "confirm" | "working" | "error" | "deleted" | "requested"
   const [deleteStep, setDeleteStep] = useState("idle");
+  // Shopify sign-in only: emails about new arrivals and offers.
+  // true or false as Shopify holds it; null when Shopify didn't say.
+  const [emailMarketing, setEmailMarketing] = useState(null);
+  const [marketingSaving, setMarketingSaving] = useState(false);
+  const [marketingError, setMarketingError] = useState(false);
 
   useEffect(() => {
     const showCustomer = (customer) => {
@@ -91,6 +96,9 @@ export default function AccountPage() {
         }
         setOrders(data.orders || []);
         setOrdersUnavailable(data.ordersLoaded === false);
+        setEmailMarketing(
+          typeof data.emailMarketing === "boolean" ? data.emailMarketing : null
+        );
         showCustomer(saveSignedInCustomer(data.customer));
       })
       .catch(() => {
@@ -138,6 +146,39 @@ export default function AccountPage() {
       setPasswordEmail("sent");
     } catch {
       setPasswordEmail("error");
+    }
+  };
+
+  // Shopify sign-in only. Saves the tick box in Shopify, where it shows on the
+  // customer as subscribed (or not) to email marketing.
+  const handleMarketingChange = async (event) => {
+    if (marketingSaving) return;
+    const wanted = event.target.checked;
+    const before = emailMarketing;
+    setEmailMarketing(wanted);
+    setMarketingSaving(true);
+    setMarketingError(false);
+    try {
+      const response = await fetch("/api/customer/account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emailMarketing: wanted }),
+      });
+      if (response.status === 401) {
+        forgetSignedInCustomer();
+        router.replace("/login");
+        return;
+      }
+      const data = await response.json().catch(() => null);
+      if (!response.ok || typeof data?.emailMarketing !== "boolean") {
+        throw new Error("failed");
+      }
+      setEmailMarketing(data.emailMarketing);
+    } catch {
+      setEmailMarketing(before);
+      setMarketingError(true);
+    } finally {
+      setMarketingSaving(false);
     }
   };
 
@@ -752,36 +793,41 @@ export default function AccountPage() {
                   Account Settings
                 </h2>
                 <div className="space-y-6">
-                  <div className="p-4 border border-stone-200 rounded-xl">
-                    <h3 className="font-medium text-stone-800 mb-3">
-                      Notifications
-                    </h3>
-                    <div className="space-y-3">
-                      <label className="flex items-center justify-between">
-                        <span className="text-stone-700">Order updates</span>
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 text-stone-700 rounded border-stone-300 focus:ring-stone-300"
-                          defaultChecked
-                        />
-                      </label>
-                      <label className="flex items-center justify-between">
-                        <span className="text-stone-700">New arrivals</span>
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 text-stone-700 rounded border-stone-300 focus:ring-stone-300"
-                          defaultChecked
-                        />
-                      </label>
-                      <label className="flex items-center justify-between">
-                        <span className="text-stone-700">Promotions</span>
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 text-stone-700 rounded border-stone-300 focus:ring-stone-300"
-                        />
-                      </label>
+                  {USES_SHOPIFY_SIGN_IN && (
+                    <div className="p-4 border border-stone-200 rounded-xl">
+                      <h3 className="font-medium text-stone-800 mb-3">
+                        Notifications
+                      </h3>
+                      <div className="space-y-3">
+                        {emailMarketing !== null && (
+                          <label className="flex items-center justify-between gap-4">
+                            <span className="text-stone-700">
+                              Email me about new arrivals and offers
+                            </span>
+                            <input
+                              type="checkbox"
+                              className="h-4 w-4 text-stone-700 rounded border-stone-300 focus:ring-stone-300 disabled:opacity-70"
+                              checked={emailMarketing}
+                              onChange={handleMarketingChange}
+                              disabled={marketingSaving}
+                            />
+                          </label>
+                        )}
+                        <p className="text-stone-600 text-sm">
+                          We always email you about your orders.
+                        </p>
+                        {marketingError && (
+                          <p
+                            role="alert"
+                            className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm"
+                          >
+                            We couldn&apos;t save your choice. Please try
+                            again.
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <div className="p-4 border border-stone-200 rounded-xl">
                     <h3 className="font-medium text-stone-800 mb-3">

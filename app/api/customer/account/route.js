@@ -7,6 +7,7 @@ import {
   isSignedOutError,
   loadAccount,
   refreshSession,
+  setEmailMarketing,
   setSessionCookies,
   siteOrigin,
   updateCustomerName,
@@ -79,7 +80,12 @@ function cleanName(value) {
   return typeof value === "string" ? value.trim().slice(0, 100) : "";
 }
 
-/** POST /api/customer/account { firstName, lastName }: saves the customer's name. */
+/**
+ * POST /api/customer/account
+ *   { firstName, lastName }: saves the customer's name.
+ *   { emailMarketing: true | false }: turns emails about new arrivals and
+ *   offers on or off.
+ */
 export async function POST(request) {
   // Only this site's own pages may change a customer's details.
   const origin = request.headers.get("origin");
@@ -90,6 +96,16 @@ export async function POST(request) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") {
     return json({ error: "Please send a first and last name." }, 400);
+  }
+
+  if (typeof body.emailMarketing === "boolean") {
+    return withCustomer(request, async (session) => ({
+      signedIn: true,
+      emailMarketing: await setEmailMarketing(
+        session.accessToken,
+        body.emailMarketing
+      ),
+    }));
   }
 
   const name = {
