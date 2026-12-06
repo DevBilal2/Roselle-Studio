@@ -5,7 +5,18 @@ import { SHOPIFY_API_VERSION, DELIVERY_FEE, BLOG_HANDLE } from "./storeConfig";
 // 1. Define these ONCE at the top of the file
 const SHOPIFY_STORE_DOMAIN = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
 const SHOPIFY_STOREFRONT_TOKEN = process.env.NEXT_PUBLIC_STOREFRONT_API_TOKEN;
+
+// Admin API (server only). Two ways to connect:
+// - A Dev Dashboard app: SHOPIFY_ADMIN_CLIENT_ID + SHOPIFY_ADMIN_CLIENT_SECRET.
+//   Shopify swaps these for an access token that lasts 24 hours.
+// - An older admin-created custom app: a fixed SHOPIFY_ADMIN_API_TOKEN (shpat_...).
+// When the client ID and secret are set, they are used instead of the fixed token.
+const SHOPIFY_ADMIN_CLIENT_ID = process.env.SHOPIFY_ADMIN_CLIENT_ID;
+const SHOPIFY_ADMIN_CLIENT_SECRET = process.env.SHOPIFY_ADMIN_CLIENT_SECRET;
 const SHOPIFY_ADMIN_TOKEN = process.env.SHOPIFY_ADMIN_API_TOKEN;
+const HAS_ADMIN_CLIENT_CREDENTIALS = Boolean(
+  SHOPIFY_ADMIN_CLIENT_ID && SHOPIFY_ADMIN_CLIENT_SECRET
+);
 
 // 2. Add a quick helper to prevent 401s
 const storefrontHeaders = {
@@ -13,10 +24,70 @@ const storefrontHeaders = {
   "X-Shopify-Storefront-Access-Token": SHOPIFY_STOREFRONT_TOKEN,
 };
 
-const adminHeaders = {
-  "Content-Type": "application/json",
-  "X-Shopify-Access-Token": SHOPIFY_ADMIN_TOKEN,
-};
+function adminCredentialsConfigured() {
+  return Boolean(
+    SHOPIFY_STORE_DOMAIN && (HAS_ADMIN_CLIENT_CREDENTIALS || SHOPIFY_ADMIN_TOKEN)
+  );
+}
+
+// Kept in memory and renewed 5 minutes before Shopify expires it.
+let cachedAdminToken = null; // { token, expiresAt }
+let pendingAdminToken = null; // one shared request when several arrive at once
+
+async function requestAdminToken() {
+  const response = await fetch(
+    `https://${SHOPIFY_STORE_DOMAIN}/admin/oauth/access_token`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "client_credentials",
+        client_id: SHOPIFY_ADMIN_CLIENT_ID,
+        client_secret: SHOPIFY_ADMIN_CLIENT_SECRET,
+      }),
+    }
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.access_token) {
+    // Never log the client secret or the token itself
+    throw new Error(
+      `Shopify Admin token request failed: ${response.status} ${
+        data.error_description || data.error || ""
+      }`.trim()
+    );
+  }
+  const lifetimeSeconds = Number(data.expires_in) || 86399;
+  cachedAdminToken = {
+    token: data.access_token,
+    expiresAt: Date.now() + (lifetimeSeconds - 300) * 1000,
+  };
+  return cachedAdminToken.token;
+}
+
+async function getAdminAccessToken() {
+  if (!HAS_ADMIN_CLIENT_CREDENTIALS) return SHOPIFY_ADMIN_TOKEN;
+  if (cachedAdminToken && Date.now() < cachedAdminToken.expiresAt) {
+    return cachedAdminToken.token;
+  }
+  if (!pendingAdminToken) {
+    pendingAdminToken = requestAdminToken().finally(() => {
+      pendingAdminToken = null;
+    });
+  }
+  return pendingAdminToken;
+}
+
+async function getAdminHeaders() {
+  return {
+    "Content-Type": "application/json",
+    "X-Shopify-Access-Token": await getAdminAccessToken(),
+  };
+}
+
+/** After a 401, drop the cached token so the next request fetches a fresh one. */
+function forgetAdminTokenOn401(response) {
+  if (response.status === 401) cachedAdminToken = null;
+}
 
 export async function fetchShopifyProducts(
   limit = 12,
@@ -197,7 +268,7 @@ function variantGidToNumericId(gid) {
 }
 
 export async function createOrder(orderData) {
-  if (!SHOPIFY_STORE_DOMAIN || !SHOPIFY_ADMIN_TOKEN) {
+  if (!adminCredentialsConfigured()) {
     throw new Error("Shopify API credentials not configured");
   }
 
@@ -288,10 +359,11 @@ export async function createOrder(orderData) {
       `https://${SHOPIFY_STORE_DOMAIN}/admin/api/${SHOPIFY_API_VERSION}/orders.json`,
       {
         method: "POST",
-        headers: adminHeaders,
+        headers: await getAdminHeaders(),
         body: JSON.stringify(orderPayload),
       }
     );
+    forgetAdminTokenOn401(response);
 
     const result = await response.json();
 
@@ -579,11 +651,11 @@ export async function createCustomerInShopify(customerData) {
 /**
  * Create a customer with email only (no password) via Admin API, then send account invite.
  * Customer receives an email to set their password and activate – use for "email-only" signup.
- * Call from server only (uses SHOPIFY_ADMIN_API_TOKEN).
+ * Call from server only (uses the Admin API credentials).
  */
 export async function createCustomerWithInviteAdmin(input) {
   const { email, firstName, lastName, phone } = input;
-  if (!SHOPIFY_STORE_DOMAIN || !SHOPIFY_ADMIN_TOKEN) {
+  if (!adminCredentialsConfigured()) {
     throw new Error("Shopify Admin API credentials not configured");
   }
   const url = `https://${SHOPIFY_STORE_DOMAIN}/admin/api/${SHOPIFY_API_VERSION}/graphql.json`;
@@ -605,12 +677,13 @@ export async function createCustomerWithInviteAdmin(input) {
   };
   const createRes = await fetch(url, {
     method: "POST",
-    headers: adminHeaders,
+    headers: await getAdminHeaders(),
     body: JSON.stringify({
       query: createMutation,
       variables: { input: customerInput },
     }),
   });
+  forgetAdminTokenOn401(createRes);
   const createJson = await createRes.json();
   if (createJson.errors) {
     throw new Error(createJson.errors[0].message || "Admin API error");
@@ -635,7 +708,7 @@ export async function createCustomerWithInviteAdmin(input) {
   `;
   const inviteRes = await fetch(url, {
     method: "POST",
-    headers: adminHeaders,
+    headers: await getAdminHeaders(),
     body: JSON.stringify({
       query: inviteMutation,
       variables: { customerId: customer.id },
