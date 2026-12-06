@@ -12,6 +12,8 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { createCustomerInShopify, loginCustomer, getCustomerData } from "../lib/shopify";
+import { USES_SHOPIFY_SIGN_IN } from "../lib/auth";
+import ShopifySignIn from "../Components/ShopifySignIn";
 
 function randomPassword(length = 12) {
   const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%";
@@ -21,6 +23,15 @@ function randomPassword(length = 12) {
 }
 
 export default function RegisterPage() {
+  return USES_SHOPIFY_SIGN_IN ? (
+    <ShopifySignIn mode="register" />
+  ) : (
+    <PasswordRegisterPage />
+  );
+}
+
+// The older sign-up: makes an account whose password is set by email later.
+function PasswordRegisterPage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
     name: "",
