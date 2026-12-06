@@ -770,6 +770,60 @@ export async function customerRecover(email) {
   return true;
 }
 
+/**
+ * Set a new password using the id and token from a password reset email
+ * (Storefront API). Returns { accessToken, expiresAt } so the customer can be
+ * signed in straight away. A thrown error carries Shopify's `code` and `field`.
+ */
+export async function customerReset(customerId, resetToken, password) {
+  if (!SHOPIFY_STORE_DOMAIN || !SHOPIFY_STOREFRONT_TOKEN) {
+    throw new Error("Shopify API credentials not configured");
+  }
+  const mutation = `
+    mutation customerReset($id: ID!, $input: CustomerResetInput!) {
+      customerReset(id: $id, input: $input) {
+        customerAccessToken {
+          accessToken
+          expiresAt
+        }
+        customerUserErrors {
+          code
+          field
+          message
+        }
+      }
+    }
+  `;
+  const id = String(customerId).startsWith("gid://")
+    ? String(customerId)
+    : `gid://shopify/Customer/${customerId}`;
+  const response = await fetch(
+    `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`,
+    {
+      method: "POST",
+      headers: storefrontHeaders,
+      body: JSON.stringify({
+        query: mutation,
+        variables: { id, input: { resetToken, password } },
+      }),
+    }
+  );
+  const result = await response.json();
+  if (result.errors) throw new Error(result.errors[0].message);
+  const payload = result.data?.customerReset;
+  const errors = payload?.customerUserErrors || [];
+  if (errors.length > 0) {
+    const error = new Error(errors.map((e) => e.message).join(", "));
+    error.code = errors[0].code;
+    error.field = errors[0].field || [];
+    throw error;
+  }
+  if (!payload?.customerAccessToken) {
+    throw new Error("The password could not be saved. Please try again.");
+  }
+  return payload.customerAccessToken;
+}
+
 /** Update customer profile (firstName, lastName, phone). Requires accessToken. */
 export async function updateCustomerProfile(accessToken, updates) {
   if (!SHOPIFY_STORE_DOMAIN || !SHOPIFY_STOREFRONT_TOKEN) {

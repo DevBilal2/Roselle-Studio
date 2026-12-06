@@ -146,7 +146,7 @@ export default function LoginPage() {
                 Sign in to your Rosélle Studio account
               </p>
               <p className="text-stone-500 text-sm mt-1">
-                Use the link from the email we sent you to activate, then sign in below with your email and password.
+                Signed up with just your name and email? Choose &quot;Forgot password?&quot; below and we&apos;ll email you a link to set one.
               </p>
               <p className="text-stone-500 text-sm mt-2">
                 Don&apos;t have an account? <Link href="/register" className="text-green-700 font-medium hover:text-green-800">Create one</Link>
