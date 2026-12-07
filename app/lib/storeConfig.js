@@ -30,8 +30,52 @@ export const HOME_PRODUCT_ROWS = [
   "gift-sets",
 ];
 
-/** Flat delivery charge in PKR, shown in the cart and added to every order. */
-export const DELIVERY_FEE = 200;
+/**
+ * Where the shop delivers, and what delivery costs there in PKR.
+ * To start delivering to another city, add one line to this list, like
+ *   { city: "Karachi", province: "Sindh", fee: 350 },
+ * Checkout's city list, the cart, the delivery line on each Shopify order and
+ * the site's delivery wording all read it. Keep the main city first: its
+ * charge is the one shown before a customer has picked a city.
+ */
+export const DELIVERY_AREAS = [
+  { city: "Lahore", province: "Punjab", fee: 200 },
+];
+
+/** Delivery charge of the first area, shown before a city is picked. */
+export const DELIVERY_FEE = DELIVERY_AREAS[0].fee;
+
+/** True while every area costs the same, so one price can be quoted up front. */
+export const DELIVERY_FEE_IS_FLAT = DELIVERY_AREAS.every(
+  (area) => area.fee === DELIVERY_FEE
+);
+
+/** The delivery area for a city name, or null if the shop doesn't deliver there. */
+export function findDeliveryArea(city) {
+  const wanted = String(city || "").trim().toLowerCase();
+  return (
+    DELIVERY_AREAS.find((area) => area.city.toLowerCase() === wanted) || null
+  );
+}
+
+/** ["Lahore", "Karachi", "Multan"] becomes "Lahore, Karachi and Multan". */
+function listInWords(names) {
+  if (names.length <= 1) return names[0] || "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/** The delivery cities in words: "Lahore", later "Lahore and Karachi". */
+export const DELIVERY_CITIES_TEXT = listInWords(
+  DELIVERY_AREAS.map((area) => area.city)
+);
+
+/** One line for descriptions: "Flat Rs.200 delivery in Lahore". Once charges
+ *  differ it reads "Delivery in Lahore (Rs.200) and Karachi (Rs.350)". */
+export const DELIVERY_SUMMARY = DELIVERY_FEE_IS_FLAT
+  ? `Flat Rs.${DELIVERY_FEE} delivery in ${DELIVERY_CITIES_TEXT}`
+  : `Delivery in ${listInWords(
+      DELIVERY_AREAS.map((area) => `${area.city} (Rs.${area.fee})`)
+    )}`;
 
 /** Put the collections named in `handles` first (in that order), followed by the rest. */
 export function orderCollections(collections, handles) {

@@ -1,5 +1,6 @@
 // app/api/orders/route.js
 import { createOrder } from "../../lib/shopify";
+import { DELIVERY_CITIES_TEXT, findDeliveryArea } from "../../lib/storeConfig";
 
 export async function POST(request) {
   try {
@@ -18,6 +19,17 @@ export async function POST(request) {
     if (!orderData.shipping?.address) {
       return Response.json(
         { success: false, error: "Address is required" },
+        { status: 400 }
+      );
+    }
+
+    // Orders are only taken for the cities in storeConfig's DELIVERY_AREAS
+    if (!findDeliveryArea(orderData.shipping?.city)) {
+      return Response.json(
+        {
+          success: false,
+          error: `Sorry, we currently deliver in ${DELIVERY_CITIES_TEXT} only.`,
+        },
         { status: 400 }
       );
     }

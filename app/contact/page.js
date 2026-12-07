@@ -1,7 +1,11 @@
 "use client";
 import React, { useState } from "react";
 import { Mail, Phone, MapPin, Send, CheckCircle } from "lucide-react";
-import { DELIVERY_FEE } from "../lib/storeConfig";
+import {
+  DELIVERY_CITIES_TEXT,
+  DELIVERY_FEE,
+  DELIVERY_FEE_IS_FLAT,
+} from "../lib/storeConfig";
 
 const Contact = () => {
   const [status, setStatus] = useState(null);
@@ -76,10 +80,12 @@ const Contact = () => {
               />
               <div>
                 <h4 className="font-semibold text-stone-800">
-                  Delivery Across Pakistan
+                  {`Delivery in ${DELIVERY_CITIES_TEXT}`}
                 </h4>
                 <p className="text-sm text-stone-600">
-                  {`Flat Rs.${DELIVERY_FEE} delivery on every order`}
+                  {DELIVERY_FEE_IS_FLAT
+                    ? `Flat Rs.${DELIVERY_FEE} delivery on every order`
+                    : "Delivery charge shown at checkout"}
                 </p>
               </div>
             </div>
