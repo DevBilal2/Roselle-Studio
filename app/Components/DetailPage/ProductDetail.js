@@ -393,7 +393,7 @@ export default function ProductDetail({ product }) {
                   <Truck className="text-stone-700" size={20} />
                 </div>
                 <div>
-                  <h4 className="font-medium text-stone-800">Free Delivery</h4>
+                  <h4 className="font-medium text-stone-800">Flat Rs.200 Delivery</h4>
                   <p className="text-sm text-stone-600">24-48 hours</p>
                 </div>
               </div>

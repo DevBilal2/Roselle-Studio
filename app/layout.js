@@ -2,7 +2,7 @@ import { CartProvider } from "./context/CartContext";
 import dynamic from "next/dynamic";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { SITE_URL } from "./lib/storeConfig";
+import { SITE_URL, DELIVERY_FEE } from "./lib/storeConfig";
 import "./globals.css";
 
 // Use ClientOnlyWrapper for client-only components (handles ssr: false internally)
@@ -56,7 +56,7 @@ export const metadata = {
     template: "%s | Roselle Studio Lahore",
   },
   description:
-    "Lahore's leading artificial flower brand. Shop bouquets, bunches, flower arrangements, decoration pieces, balloons & more. Wholesale artificial flowers in Pakistan. Free delivery in Lahore.",
+    `Lahore's leading artificial flower brand. Shop bouquets, bunches, flower arrangements, decoration pieces, balloons & more. Wholesale artificial flowers in Pakistan. Flat Rs.${DELIVERY_FEE} delivery across Lahore & Pakistan.`,
   keywords: [
     "artificial flowers Lahore",
     "artificial flowers Pakistan",
