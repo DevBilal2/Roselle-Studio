@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import HomeSection from "./Components/HomeSection/HomeSection";
 // import Contact from "./contact/Contact";
 import NavBarScrollEffect from "./Components/Navbar/NavBarScrollEffect";
+import { DELIVERY_CITIES_TEXT } from "./lib/storeConfig";
 // import CategoryNav from "./Components/CatogaryNav";
 
 // Loading skeleton for CompaniesSection
@@ -77,7 +78,7 @@ const Testimonials = dynamic(() => import("./Components/Testimonials"), {
 export const metadata = {
   title: "Artificial Flowers Lahore | Bouquets, Bunches, Decor & Wholesale Pakistan",
   description:
-    "Roselle Studio Lahore – best artificial flowers, bouquets, bunches, decoration pieces & balloons in Pakistan. Shop online or order wholesale. Delivery in Lahore.",
+    `Roselle Studio Lahore – best artificial flowers, bouquets, bunches, decoration pieces & balloons in Pakistan. Shop online or order wholesale. Delivery in ${DELIVERY_CITIES_TEXT}.`,
   openGraph: {
     title: "Artificial Flowers Lahore | Bouquets, Decor & Wholesale | Roselle Studio",
     description:

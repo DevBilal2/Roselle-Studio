@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { DELIVERY_FEE } from "../../lib/storeConfig";
+import { DELIVERY_FEE, DELIVERY_FEE_IS_FLAT } from "../../lib/storeConfig";
 
 const CartSidebar = () => {
   const {
@@ -33,8 +33,9 @@ const CartSidebar = () => {
   }, []);
 
   const subtotal = getCartTotal();
-  // Same flat delivery fee as checkout; no tax is added
-  const shipping = DELIVERY_FEE;
+  // Delivery is charged by city, and the city is picked at checkout. While
+  // every delivery area costs the same the cart can show it. No tax is added.
+  const shipping = DELIVERY_FEE_IS_FLAT ? DELIVERY_FEE : 0;
   const total = subtotal + shipping;
 
   useEffect(() => {
@@ -228,7 +229,9 @@ const CartSidebar = () => {
                   Delivery
                 </span>
                 <span className="font-medium text-stone-800 text-sm md:text-base">
-                  PKR {shipping.toFixed(2)}
+                  {DELIVERY_FEE_IS_FLAT
+                    ? `PKR ${shipping.toFixed(2)}`
+                    : "Added at checkout"}
                 </span>
               </div>
               <div className="border-t border-stone-200 pt-3 mt-2">

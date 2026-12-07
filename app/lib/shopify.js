@@ -1,6 +1,6 @@
 // app/lib/shopify.js
 // Shopify Storefront and Admin API helpers.
-import { SHOPIFY_API_VERSION, DELIVERY_FEE, BLOG_HANDLE } from "./storeConfig";
+import { SHOPIFY_API_VERSION, BLOG_HANDLE, findDeliveryArea } from "./storeConfig";
 
 // 1. Define these ONCE at the top of the file
 const SHOPIFY_STORE_DOMAIN = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
@@ -272,6 +272,13 @@ export async function createOrder(orderData) {
     throw new Error("Shopify API credentials not configured");
   }
 
+  // The delivery charge and the province follow the city (DELIVERY_AREAS in
+  // storeConfig.js). The orders route has already refused any other city.
+  const deliveryArea = findDeliveryArea(orderData.shipping?.city);
+  if (!deliveryArea) {
+    throw new Error("We don't deliver to that city");
+  }
+
   try {
     // Prepare line items: use variant_id when available (so orders show in Shopify), else custom line item
     const lineItems = orderData.items.map((item) => {
@@ -299,8 +306,8 @@ export async function createOrder(orderData) {
       first_name: orderData.contact.firstName,
       last_name: orderData.contact.lastName || "",
       address1: orderData.shipping.address,
-      city: orderData.shipping.city,
-      province: orderData.shipping.province,
+      city: deliveryArea.city,
+      province: deliveryArea.province,
       country: "Pakistan",
       country_code: "PK",
       phone: orderData.contact.phone,
@@ -315,11 +322,11 @@ export async function createOrder(orderData) {
         ...(customerEmail ? { email: customerEmail } : {}),
         phone: orderData.contact.phone,
         line_items: lineItems,
-        // Flat delivery fee, so the Shopify order total matches what checkout showed
+        // The city's delivery charge, so the Shopify order total matches what checkout showed
         shipping_lines: [
           {
             title: "Delivery",
-            price: DELIVERY_FEE.toFixed(2),
+            price: deliveryArea.fee.toFixed(2),
             code: "DELIVERY",
           },
         ],

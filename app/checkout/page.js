@@ -20,7 +20,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { checkAuthStatus } from "../lib/auth";
-import { DELIVERY_FEE } from "../lib/storeConfig";
+import {
+  DELIVERY_AREAS,
+  DELIVERY_CITIES_TEXT,
+  DELIVERY_FEE,
+  DELIVERY_FEE_IS_FLAT,
+  findDeliveryArea,
+} from "../lib/storeConfig";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -39,8 +45,8 @@ export default function CheckoutPage() {
     phone: "",
     countryCode: "92",
     address: "",
-    city: "",
-    province: "Punjab",
+    // With one delivery city there is nothing to choose, so it is filled in
+    city: DELIVERY_AREAS.length === 1 ? DELIVERY_AREAS[0].city : "",
     zipCode: "",
     deliveryNotes: "",
     paymentMethod: "cod",
@@ -49,7 +55,16 @@ export default function CheckoutPage() {
   });
 
   const subtotal = getCartTotal();
-  const shipping = DELIVERY_FEE;
+  // Delivery is charged by city. The cities, their provinces and their
+  // charges all come from DELIVERY_AREAS in storeConfig.js.
+  const deliveryArea = findDeliveryArea(formData.city);
+  const province = deliveryArea ? deliveryArea.province : "";
+  const shippingKnown = Boolean(deliveryArea) || DELIVERY_FEE_IS_FLAT;
+  const shipping = deliveryArea
+    ? deliveryArea.fee
+    : shippingKnown
+    ? DELIVERY_FEE
+    : 0;
   const total = subtotal + shipping;
 
   useEffect(() => {
@@ -66,8 +81,8 @@ export default function CheckoutPage() {
         phone: user.phone || "",
         countryCode: user.countryCode || "92",
         address: user.address || "",
-        city: user.city || "",
-        province: user.province || "Punjab",
+        // A saved city is only reused if the shop still delivers there
+        city: findDeliveryArea(user.city)?.city || prev.city,
         zipCode: user.zipCode || "",
       }));
     }
@@ -90,6 +105,8 @@ export default function CheckoutPage() {
     if (!formData.phone) newErrors.phone = "Phone number is required";
     if (!formData.address) newErrors.address = "Address is required";
     if (!formData.city) newErrors.city = "City is required";
+    else if (!deliveryArea)
+      newErrors.city = `We currently deliver in ${DELIVERY_CITIES_TEXT} only`;
     if (formData.paymentMethod === "bank" && !formData.bankReference) {
       newErrors.bankReference = "Please enter your bank transfer reference";
     }
@@ -111,7 +128,7 @@ export default function CheckoutPage() {
         shipping: {
           address: formData.address,
           city: formData.city,
-          province: formData.province,
+          province,
           country: "Pakistan",
           zipCode: formData.zipCode,
         },
@@ -173,7 +190,7 @@ export default function CheckoutPage() {
           ...authUser,
           address: formData.address,
           city: formData.city,
-          province: formData.province,
+          province,
           zipCode: formData.zipCode,
         };
         localStorage.setItem("bloomcraft_user", JSON.stringify(updatedUser));
@@ -562,37 +579,36 @@ export default function CheckoutPage() {
                         errors.city ? "border-red-300" : "border-stone-200"
                       } rounded-xl focus:ring-2 focus:ring-stone-300 focus:border-transparent`}
                     >
-                      <option value="">Select City</option>
-                      <option value="Lahore">Lahore</option>
-                      <option value="Karachi">Karachi</option>
-                      <option value="Islamabad">Islamabad</option>
-                      <option value="Rawalpindi">Rawalpindi</option>
-                      <option value="Faisalabad">Faisalabad</option>
-                      <option value="Multan">Multan</option>
-                      <option value="Gujranwala">Gujranwala</option>
-                      <option value="Other">Other City</option>
+                      {DELIVERY_AREAS.length > 1 && (
+                        <option value="">Select City</option>
+                      )}
+                      {DELIVERY_AREAS.map((area) => (
+                        <option key={area.city} value={area.city}>
+                          {area.city}
+                        </option>
+                      ))}
                     </select>
                     {errors.city && (
                       <p className="mt-1 text-sm text-red-500">{errors.city}</p>
                     )}
+                    <p className="mt-1 text-xs text-stone-500">
+                      {`We currently deliver in ${DELIVERY_CITIES_TEXT} only.`}
+                    </p>
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-stone-800 mb-2">
                       Province
                     </label>
-                    <select
+                    {/* Follows the city, so there is nothing to pick */}
+                    <input
+                      type="text"
                       name="province"
-                      value={formData.province}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 border border-stone-200 rounded-xl focus:ring-2 focus:ring-stone-300 focus:border-transparent"
-                    >
-                      <option value="Punjab">Punjab</option>
-                      <option value="Sindh">Sindh</option>
-                      <option value="Khyber Pakhtunkhwa">KPK</option>
-                      <option value="Balochistan">Balochistan</option>
-                      <option value="Gilgit-Baltistan">Gilgit-Baltistan</option>
-                    </select>
+                      value={province}
+                      readOnly
+                      tabIndex={-1}
+                      className="w-full px-4 py-3 border border-stone-200 rounded-xl bg-stone-50 text-stone-600"
+                    />
                   </div>
 
                   <div>
@@ -775,7 +791,9 @@ export default function CheckoutPage() {
                 <div className="flex justify-between">
                   <span className="text-stone-700">Shipping</span>
                   <span className="font-medium text-stone-800">
-                    PKR {shipping.toFixed(2)}
+                    {shippingKnown
+                      ? `PKR ${shipping.toFixed(2)}`
+                      : "Select your city"}
                   </span>
                 </div>
                 <div className="border-t border-stone-200 pt-3">
