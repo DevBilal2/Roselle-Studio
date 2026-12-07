@@ -2,6 +2,7 @@
 import ProductDetail from "../../Components/DetailPage/ProductDetail";
 import { fetchProductByHandle, fetchShopifyProducts } from "../../lib/shopify";
 import { notFound } from "next/navigation";
+import { DELIVERY_FEE } from "../../lib/storeConfig";
 
 // Note: Cannot use runtime: 'edge' with generateStaticParams
 // Static generation provides better performance for product pages
@@ -72,7 +73,7 @@ export default async function ProductPage({ params }) {
     discount: onSale
       ? Math.round((1 - priceAmount / compareAtAmount) * 100)
       : null,
-    shipping: "Delivery across Lahore and Pakistan",
+    shipping: `Delivery in Lahore, flat Rs.${DELIVERY_FEE}`,
     inStock: product.variants?.edges[0]?.node?.availableForSale || false,
   };
 

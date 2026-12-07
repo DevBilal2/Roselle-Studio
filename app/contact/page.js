@@ -76,7 +76,7 @@ const Contact = () => {
               />
               <div>
                 <h4 className="font-semibold text-stone-800">
-                  Delivery Across Pakistan
+                  Delivery in Lahore
                 </h4>
                 <p className="text-sm text-stone-600">
                   {`Flat Rs.${DELIVERY_FEE} delivery on every order`}

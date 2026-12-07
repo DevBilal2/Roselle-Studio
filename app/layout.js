@@ -56,7 +56,7 @@ export const metadata = {
     template: "%s | Roselle Studio Lahore",
   },
   description:
-    `Lahore's leading artificial flower brand. Shop bouquets, bunches, flower arrangements, decoration pieces, balloons & more. Wholesale artificial flowers in Pakistan. Flat Rs.${DELIVERY_FEE} delivery across Lahore & Pakistan.`,
+    `Lahore's leading artificial flower brand. Shop bouquets, bunches, flower arrangements, decoration pieces, balloons & more. Wholesale artificial flowers in Pakistan. Flat Rs.${DELIVERY_FEE} delivery in Lahore.`,
   keywords: [
     "artificial flowers Lahore",
     "artificial flowers Pakistan",

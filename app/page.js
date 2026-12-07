@@ -77,7 +77,7 @@ const Testimonials = dynamic(() => import("./Components/Testimonials"), {
 export const metadata = {
   title: "Artificial Flowers Lahore | Bouquets, Bunches, Decor & Wholesale Pakistan",
   description:
-    "Roselle Studio Lahore – best artificial flowers, bouquets, bunches, decoration pieces & balloons in Pakistan. Shop online or order wholesale. Delivery across Lahore & Pakistan.",
+    "Roselle Studio Lahore – best artificial flowers, bouquets, bunches, decoration pieces & balloons in Pakistan. Shop online or order wholesale. Delivery in Lahore.",
   openGraph: {
     title: "Artificial Flowers Lahore | Bouquets, Decor & Wholesale | Roselle Studio",
     description:
