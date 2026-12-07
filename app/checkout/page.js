@@ -30,7 +30,7 @@ import {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cartItems, clearCart, getCartTotal } = useCart();
+  const { cartItems, cartLoaded, clearCart, getCartTotal } = useCart();
   const [isLoading, setIsLoading] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState("");
@@ -89,10 +89,13 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    if (cartItems.length === 0 && !orderSuccess && !authLoading) {
+    // Wait for the saved cart. When this page is opened directly or reloaded,
+    // the cart arrives a moment after the page, and sending the customer home
+    // before then would throw away a cart that is not really empty.
+    if (cartLoaded && cartItems.length === 0 && !orderSuccess && !authLoading) {
       router.push("/");
     }
-  }, [cartItems, orderSuccess, authLoading, router]);
+  }, [cartItems, cartLoaded, orderSuccess, authLoading, router]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -219,7 +222,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if (authLoading) {
+  if (authLoading || !cartLoaded) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-stone-50/30 to-white flex items-center justify-center">
         <div className="text-center">
@@ -242,7 +245,7 @@ export default function CheckoutPage() {
             Add some beautiful flowers first
           </p>
           <Link
-            href="/products"
+            href="/allproducts"
             className="inline-flex items-center gap-2 px-6 py-3 bg-stone-800 text-white rounded-full hover:bg-stone-900 transition-all font-medium border border-stone-900"
           >
             Browse Flowers

@@ -6,6 +6,9 @@ const CartContext = createContext();
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  // False until the saved cart has been read. Until then an empty cart only
+  // means "not read yet", so pages must not treat it as a real empty cart.
+  const [cartLoaded, setCartLoaded] = useState(false);
   const hasLoadedFromStorage = useRef(false);
 
   // Load cart from localStorage on mount - defer to avoid blocking
@@ -22,6 +25,7 @@ export function CartProvider({ children }) {
         console.error("Error loading cart:", error);
         hasLoadedFromStorage.current = true;
       }
+      setCartLoaded(true);
     };
 
     if (typeof window !== "undefined") {
@@ -156,6 +160,7 @@ export function CartProvider({ children }) {
   const contextValue = useMemo(
     () => ({
       cartItems,
+      cartLoaded,
       addToCart,
       removeFromCart,
       updateQuantity,
@@ -167,7 +172,7 @@ export function CartProvider({ children }) {
       closeCart,
       toggleCart,
     }),
-    [cartItems, isCartOpen, addToCart, removeFromCart, updateQuantity, clearCart, getCartTotal, getCartCount, openCart, closeCart, toggleCart]
+    [cartItems, cartLoaded, isCartOpen, addToCart, removeFromCart, updateQuantity, clearCart, getCartTotal, getCartCount, openCart, closeCart, toggleCart]
   );
 
   return (
