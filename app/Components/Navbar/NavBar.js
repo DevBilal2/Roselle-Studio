@@ -38,8 +38,8 @@ export default function NavBar({ className, ulClassName }) {
   }, []);
 
   // Use static values until after mount to avoid server/client hydration mismatch
-  const accountHref = mounted && isLoggedIn ? "/Account" : "/register";
-  const accountTitle = mounted && isLoggedIn ? "My account" : "Create account";
+  const accountHref = mounted && isLoggedIn ? "/Account" : "/login";
+  const accountTitle = mounted && isLoggedIn ? "My account" : "Sign in";
 
   return (
     <nav

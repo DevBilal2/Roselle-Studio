@@ -9,26 +9,8 @@ import {
   shopifySignInUrl,
 } from "../lib/auth";
 
-// Shown at /login, /register and /forgot-password when customers sign in with
-// a one-time code on Shopify's page instead of a password.
-
-const COPY = {
-  login: {
-    title: "Sign in",
-    intro: "Sign in to your Rosélle Studio account",
-    other: "New here? The same button creates your account.",
-  },
-  register: {
-    title: "Create your account",
-    intro: "Track your orders and check out faster",
-    other: "Already have an account? The same button signs you in.",
-  },
-  forgot: {
-    title: "No password needed",
-    intro: "Signing in no longer uses a password",
-    other: "New here? The same button creates your account.",
-  },
-};
+// The sign-in card at /login. Customers sign in on Shopify's page with a
+// one-time code sent to their email, so there are no passwords on this site.
 
 const ERRORS = {
   cancelled: "Sign-in was cancelled. You can try again below.",
@@ -45,12 +27,11 @@ function safeNext(value) {
   return value;
 }
 
-export default function ShopifySignIn({ mode = "login" }) {
+export default function ShopifySignIn() {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
   const [returnTo, setReturnTo] = useState("");
   const [error, setError] = useState("");
-  const copy = COPY[mode] || COPY.login;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -114,9 +95,11 @@ export default function ShopifySignIn({ mode = "login" }) {
                 <Flower2 className="text-stone-700" size={32} />
               </div>
               <h1 className="text-3xl font-bold text-stone-800 mb-2">
-                {copy.title}
+                Sign in
               </h1>
-              <p className="text-stone-600">{copy.intro}</p>
+              <p className="text-stone-600">
+                Sign in to your Rosélle Studio account
+              </p>
             </div>
 
             {error && (
@@ -150,7 +133,7 @@ export default function ShopifySignIn({ mode = "login" }) {
             </a>
 
             <p className="text-stone-500 text-sm text-center mt-6">
-              {copy.other}
+              New here? The same button creates your account.
             </p>
             <p className="text-stone-500 text-xs text-center mt-3">
               You&apos;ll sign in on a secure page from Shopify, the service

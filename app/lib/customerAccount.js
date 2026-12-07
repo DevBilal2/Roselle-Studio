@@ -9,9 +9,11 @@
 // 4. The tokens are kept in cookies that scripts in the browser can't read, and
 //    are only sent to the /api/customer routes.
 //
-// This is switched on by setting NEXT_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID
-// (Shopify admin > Headless > Customer Account API > Client ID). The client is a
-// "public" one, so there is no secret to store.
+// This is the site's only sign-in. It needs
+// NEXT_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID (Shopify admin > Headless >
+// Customer Account API > Client ID). Without it nobody can sign in and /login
+// says sign-in isn't available. The client is a "public" one, so there is no
+// secret to store.
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import { SHOPIFY_API_VERSION } from "./storeConfig";
 
@@ -433,7 +435,7 @@ const UPDATE_MUTATION = `
   }
 `;
 
-/** Same shape the account page already draws for the older sign-in. */
+/** The shape the account page draws its order list from. */
 function toOrderEdge(order) {
   return {
     node: {

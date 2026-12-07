@@ -150,6 +150,17 @@ const nextConfig = {
     return config;
   },
 
+  // The password pages are gone: customers sign in at /login with a one-time
+  // code. Old bookmarks and the links in Shopify's password emails land there.
+  async redirects() {
+    return [
+      { source: '/register', destination: '/login', permanent: false },
+      { source: '/forgot-password', destination: '/login', permanent: false },
+      { source: '/reset-password/:path*', destination: '/login', permanent: false },
+      { source: '/activate-account/:path*', destination: '/login', permanent: false },
+    ];
+  },
+
   // Headers for caching and performance
   async headers() {
     return [

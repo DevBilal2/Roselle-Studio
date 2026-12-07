@@ -19,7 +19,8 @@ export async function GET(request) {
   const origin = siteOrigin(request);
 
   if (!customerAccountsEnabled()) {
-    return NextResponse.redirect(`${origin}/login`);
+    // The Client ID is missing from the site's settings, so say so on /login.
+    return NextResponse.redirect(`${origin}/login?error=unavailable`);
   }
 
   try {
