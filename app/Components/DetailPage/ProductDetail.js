@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/app/context/CartContext";
 import { formatProductPrice } from "@/app/lib/formatProductPrice";
+import { DELIVERY_SUMMARY } from "@/app/lib/storeConfig";
 import {
   ShoppingBag,
   Heart,
@@ -385,41 +386,6 @@ export default function ProductDetail({ product }) {
                 <span>Add to Cart • {formatProductPrice(product)}</span>
               </button>
             </div>
-
-            {/* Features */}
-            {/* <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-              <div className="flex items-center gap-3 p-3 bg-white rounded-xl border border-stone-200">
-                <div className="p-2 bg-stone-100 rounded-lg">
-                  <Truck className="text-stone-700" size={20} />
-                </div>
-                <div>
-                  <h4 className="font-medium text-stone-800">Flat Rs.200 Delivery</h4>
-                  <p className="text-sm text-stone-600">24-48 hours</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-3 bg-white rounded-xl border border-stone-200">
-                <div className="p-2 bg-stone-100 rounded-lg">
-                  <Shield className="text-stone-700" size={20} />
-                </div>
-                <div>
-                  <h4 className="font-medium text-stone-800">
-                    Freshness Guarantee
-                  </h4>
-                  <p className="text-sm text-stone-600">7-day guarantee</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-3 bg-white rounded-xl border border-stone-200">
-                <div className="p-2 bg-stone-100 rounded-lg">
-                  <Leaf className="text-stone-700" size={20} />
-                </div>
-                <div>
-                  <h4 className="font-medium text-stone-800">Eco-Friendly</h4>
-                  <p className="text-sm text-stone-600">Sustainable</p>
-                </div>
-              </div>
-            </div> */}
           </div>
         </div>
 
@@ -462,55 +428,34 @@ export default function ProductDetail({ product }) {
                 <h3 className="text-2xl font-bold text-stone-800 mb-4">
                   Product Details
                 </h3>
-                <p className="text-stone-700 leading-relaxed text-lg">
-                  {product.fullDescription ||
-                    product.description ||
-                    "This exquisite floral arrangement is handcrafted by our master florists using only the freshest, most vibrant blooms. Each flower is carefully selected for its beauty, fragrance, and longevity. Perfect for special occasions, gifts, or adding elegance to your home decor."}
-                </p>
+                {/* Only the product's own description; nothing is made up
+                    for a product that has none */}
+                {(product.fullDescription || product.description) && (
+                  <p className="text-stone-700 leading-relaxed text-lg">
+                    {product.fullDescription || product.description}
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
                   <h4 className="text-xl font-semibold text-stone-800 mb-3">
-                    Key Features
+                    Delivery and Payment
                   </h4>
                   <ul className="space-y-3">
-                    <li className="flex items-start gap-2">
-                      <Check
-                        className="text-emerald-600 mt-1 flex-shrink-0"
-                        size={20}
-                      />
-                      <span className="text-stone-700">
-                        Hand-selected premium blooms
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check
-                        className="text-emerald-600 mt-1 flex-shrink-0"
-                        size={20}
-                      />
-                      <span className="text-stone-700">
-                        Long-lasting freshness guarantee
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check
-                        className="text-emerald-600 mt-1 flex-shrink-0"
-                        size={20}
-                      />
-                      <span className="text-stone-700">
-                        Eco-friendly biodegradable packaging
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check
-                        className="text-emerald-600 mt-1 flex-shrink-0"
-                        size={20}
-                      />
-                      <span className="text-stone-700">
-                        Expert floral arrangement design
-                      </span>
-                    </li>
+                    {[
+                      DELIVERY_SUMMARY,
+                      "Pay by Cash on Delivery or bank transfer",
+                      "Questions before ordering? Message us on WhatsApp",
+                    ].map((line) => (
+                      <li key={line} className="flex items-start gap-2">
+                        <Check
+                          className="text-emerald-600 mt-1 flex-shrink-0"
+                          size={20}
+                        />
+                        <span className="text-stone-700">{line}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
 
