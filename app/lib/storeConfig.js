@@ -77,6 +77,17 @@ export const DELIVERY_SUMMARY = DELIVERY_FEE_IS_FLAT
       DELIVERY_AREAS.map((area) => `${area.city} (Rs.${area.fee})`)
     )}`;
 
+/** Product types (the "Product type" field in Shopify) that are artificial
+ *  flowers. Only these show the "Care Instructions" list on their page;
+ *  balloons, decor and gift sets don't. */
+export const FLOWER_PRODUCT_TYPES = ["Bouquet", "Bunch", "Flower Box"];
+
+/** True when a Shopify product type is one of the artificial-flower types. */
+export function isFlowerProduct(productType) {
+  const wanted = String(productType || "").trim().toLowerCase();
+  return FLOWER_PRODUCT_TYPES.some((type) => type.toLowerCase() === wanted);
+}
+
 /** Put the collections named in `handles` first (in that order), followed by the rest. */
 export function orderCollections(collections, handles) {
   const list = Array.isArray(collections) ? collections : [];

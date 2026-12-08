@@ -2,7 +2,7 @@
 import ProductDetail from "../../Components/DetailPage/ProductDetail";
 import { fetchProductByHandle, fetchShopifyProducts } from "../../lib/shopify";
 import { notFound } from "next/navigation";
-import { DELIVERY_SUMMARY } from "../../lib/storeConfig";
+import { DELIVERY_SUMMARY, isFlowerProduct } from "../../lib/storeConfig";
 
 // Note: Cannot use runtime: 'edge' with generateStaticParams
 // Static generation provides better performance for product pages
@@ -74,6 +74,8 @@ export default async function ProductPage({ params }) {
       ? Math.round((1 - priceAmount / compareAtAmount) * 100)
       : null,
     shipping: DELIVERY_SUMMARY,
+    // Care instructions are written for artificial flowers only
+    isFlower: isFlowerProduct(product.productType),
     inStock: product.variants?.edges[0]?.node?.availableForSale || false,
   };
 
