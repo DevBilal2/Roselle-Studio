@@ -518,6 +518,7 @@ export async function fetchProductByHandle(handle) {
         description
         descriptionHtml
         vendor
+        productType
         tags
         featuredImage {
           url

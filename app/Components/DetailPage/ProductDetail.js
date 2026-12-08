@@ -459,37 +459,41 @@ export default function ProductDetail({ product }) {
                   </ul>
                 </div>
 
-                <div>
-                  <h4 className="text-xl font-semibold text-stone-800 mb-3">
-                    Care Instructions
-                  </h4>
-                  <ul className="space-y-3">
-                    <li className="flex items-start gap-2">
-                      <span className="text-stone-600 font-medium">🧹</span>
-                      <span className="text-stone-700">
-                        Dust gently with a soft cloth
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-stone-600 font-medium">☀️</span>
-                      <span className="text-stone-700">
-                        Avoid direct sunlight to prevent fading
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-stone-600 font-medium">🏠</span>
-                      <span className="text-stone-700">
-                        Store in a dry place
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-stone-600 font-medium">✨</span>
-                      <span className="text-stone-700">
-                        No watering needed — lasts for years
-                      </span>
-                    </li>
-                  </ul>
-                </div>
+                {/* Written for artificial flowers, so only flower products
+                    (bouquets, bunches, flower boxes) show it */}
+                {product.isFlower && (
+                  <div>
+                    <h4 className="text-xl font-semibold text-stone-800 mb-3">
+                      Care Instructions
+                    </h4>
+                    <ul className="space-y-3">
+                      <li className="flex items-start gap-2">
+                        <span className="text-stone-600 font-medium">🧹</span>
+                        <span className="text-stone-700">
+                          Dust gently with a soft cloth
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-stone-600 font-medium">☀️</span>
+                        <span className="text-stone-700">
+                          Avoid direct sunlight to prevent fading
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-stone-600 font-medium">🏠</span>
+                        <span className="text-stone-700">
+                          Store in a dry place
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-stone-600 font-medium">✨</span>
+                        <span className="text-stone-700">
+                          No watering needed — lasts for years
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                )}
               </div>
             </div>
           )}
