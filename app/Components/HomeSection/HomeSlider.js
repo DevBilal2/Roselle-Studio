@@ -145,7 +145,7 @@ export default function HomeSlider() {
           type="button"
           onClick={prev}
           aria-label="Previous slide"
-          className="absolute left-2 top-1/2 z-20 -translate-y-1/2 rounded-full border border-stone-200 bg-white/90 p-1.5 shadow-md backdrop-blur-sm transition hover:scale-110 touch-manipulation sm:left-4 sm:p-3 sm:shadow-xl"
+          className="absolute left-2 top-1/2 z-20 hidden -translate-y-1/2 sm:block rounded-full border border-stone-200 bg-white/90 p-1.5 shadow-md backdrop-blur-sm transition hover:scale-110 touch-manipulation sm:left-4 sm:p-3 sm:shadow-xl"
         >
           <ChevronLeft className="h-4 w-4 text-stone-900 sm:h-6 sm:w-6" aria-hidden="true" />
         </button>
@@ -154,7 +154,7 @@ export default function HomeSlider() {
           type="button"
           onClick={next}
           aria-label="Next slide"
-          className="absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-full border border-stone-200 bg-white/90 p-1.5 shadow-md backdrop-blur-sm transition hover:scale-110 touch-manipulation sm:right-4 sm:p-3 sm:shadow-xl"
+          className="absolute right-2 top-1/2 z-20 hidden -translate-y-1/2 sm:block rounded-full border border-stone-200 bg-white/90 p-1.5 shadow-md backdrop-blur-sm transition hover:scale-110 touch-manipulation sm:right-4 sm:p-3 sm:shadow-xl"
         >
           <ChevronRight className="h-4 w-4 text-stone-900 sm:h-6 sm:w-6" aria-hidden="true" />
         </button>

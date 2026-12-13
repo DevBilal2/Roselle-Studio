@@ -8,7 +8,7 @@ const navLinkClass =
 
 export const Footer = () => {
   return (
-    <footer className="w-full border-t border-stone-200 bg-stone-50/80 px-6 pt-12 pb-24 text-stone-800 sm:px-8 md:pb-12 lg:px-10 lg:py-14 xl:px-[8%]">
+    <footer className="w-full border-t border-stone-200 bg-stone-50/80 px-6 py-10 text-stone-800 sm:px-8 sm:py-12 lg:px-10 lg:py-14 xl:px-[8%]">
       <div className="w-full max-w-none">
         {/* Brand */}
         <div className="flex items-start gap-4">

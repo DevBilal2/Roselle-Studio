@@ -53,11 +53,11 @@ const TestimonialsSlider = dynamic(() => import("./Testimonials/TestimonialsSlid
 
 export default function Testimonials() {
   return (
-    <section className="relative py-16 md:py-20 px-5 lg:px-8 xl:px-[8%] bg-gradient-to-b from-stone-50/30 via-white to-amber-50/30">
+    <section className="relative py-10 md:py-20 px-4 sm:px-5 lg:px-8 xl:px-[8%] bg-gradient-to-b from-stone-50/30 via-white to-amber-50/30">
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-stone-700 to-stone-900 bg-clip-text text-transparent">
+        <div className="text-center mb-6 md:mb-12">
+          <h2 className="text-2xl md:text-4xl font-bold mb-2 md:mb-3 bg-gradient-to-r from-stone-700 to-stone-900 bg-clip-text text-transparent">
             What Our Customers Say
           </h2>
           <p className="text-stone-600/70 max-w-2xl mx-auto">

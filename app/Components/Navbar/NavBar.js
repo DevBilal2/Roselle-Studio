@@ -1,7 +1,8 @@
 // app/Components/NavBar.jsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import MobileMenu from "./MobileMenu";
 import CartButton from "./CartButton";
 import FeaturedProductsDropdown from "../FeaturedProductDropdown";
@@ -17,6 +18,7 @@ import {
   User,
   Search,
   Star,
+  X,
 } from "lucide-react";
 
 const navLinks = [
@@ -28,6 +30,14 @@ const navLinks = [
 export default function NavBar({ className, ulClassName }) {
   const [mounted, setMounted] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  // Phones: the search box opens under the top bar from the magnifier button
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef(null);
+  const pathname = usePathname();
+  useEffect(() => setSearchOpen(false), [pathname]);
+  useEffect(() => {
+    if (searchOpen) searchInputRef.current?.focus();
+  }, [searchOpen]);
   useEffect(() => {
     setMounted(true);
     const refresh = () => setIsLoggedIn(!!checkAuthStatus());
@@ -43,7 +53,7 @@ export default function NavBar({ className, ulClassName }) {
 
   return (
     <nav
-      className={`relative z-[1000] px-5 lg:px-8 xl:px-[8%] py-4 flex flex-col items-center transition-all duration-300 ease-in-out w-full 
+      className={`sticky top-0 md:relative z-[1000] px-3 sm:px-5 lg:px-8 xl:px-[8%] py-1.5 md:py-4 flex flex-col items-center transition-all duration-300 ease-in-out w-full 
         bg-stone-50/95 backdrop-blur-sm border-b border-stone-200/50 ${className}`}
     >
       {/* Top Row: Mobile Menu (left) + Logo (center) + Cart/Account (right) */}
@@ -92,8 +102,19 @@ export default function NavBar({ className, ulClassName }) {
           </form>
         </div>
 
-        {/* Right Icons */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        {/* Phones: search button (cart and account live in the bottom tab bar) */}
+        <button
+          type="button"
+          onClick={() => setSearchOpen((open) => !open)}
+          aria-label={searchOpen ? "Close search" : "Search products"}
+          aria-expanded={searchOpen}
+          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full p-2 text-green-800 touch-manipulation active:bg-stone-200/50 md:hidden"
+        >
+          {searchOpen ? <X size={22} aria-hidden="true" /> : <Search size={22} aria-hidden="true" />}
+        </button>
+
+        {/* Right Icons (tablets and computers) */}
+        <div className="hidden shrink-0 items-center gap-2 sm:gap-3 md:flex">
           <CartButton className="text-rose-600 hover:text-rose-800 hover:scale-105 transition-all" />
           <Link
             href={accountHref}
@@ -105,6 +126,24 @@ export default function NavBar({ className, ulClassName }) {
           </Link>
         </div>
       </div>
+
+      {/* Phones: search box */}
+      {searchOpen && (
+        <form action="/allproducts" method="GET" role="search" className="w-full pb-2 pt-1 md:hidden">
+          <div className="relative">
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+            <input
+              ref={searchInputRef}
+              type="search"
+              name="search"
+              enterKeyHint="search"
+              placeholder="Search flowers, bouquets..."
+              aria-label="Search products"
+              className="w-full rounded-full border border-stone-200 bg-white py-3 pl-11 pr-4 text-base text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/40"
+            />
+          </div>
+        </form>
+      )}
 
       {/* Desktop Navigation Row - Centered with icons on right */}
       <div className="w-full hidden md:flex items-center justify-center mt-4">

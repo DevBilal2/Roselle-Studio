@@ -44,12 +44,12 @@ const Products = async () => {
   return (
     <div
       id="products"
-      className="scroll-mt-16 py-12 md:py-20 bg-gradient-to-b from-stone-50 to-white px-4"
+      className="scroll-mt-16 py-6 md:py-20 bg-white md:bg-gradient-to-b md:from-stone-50 md:to-white px-4"
     >
       <div className="container mx-auto">
         {/* Section Header */}
-        <div className="text-center mb-10 md:mb-16 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-3 px-6 py-3 bg-white/80 backdrop-blur-sm rounded-full border border-stone-200 shadow-sm mb-6">
+        <div className="text-left md:text-center mb-6 md:mb-16 max-w-3xl md:mx-auto">
+          <div className="hidden md:inline-flex items-center gap-3 px-6 py-3 bg-white/80 backdrop-blur-sm rounded-full border border-stone-200 shadow-sm mb-6">
             <Flower2 size={20} className="text-amber-600" />
             <span className="text-sm font-medium text-stone-700">
               Featured Collections
@@ -58,23 +58,23 @@ const Products = async () => {
 
           <SlideInAnimation
             delay={400}
-            className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-stone-900 mb-3 md:mb-6"
+            className="text-xl sm:text-4xl md:text-5xl font-serif font-bold text-stone-900 md:mb-6"
           >
             Our Featured Collections
           </SlideInAnimation>
-          <SlideInAnimation delay={800} className="text-stone-600 text-lg">
+          <SlideInAnimation delay={800} className="hidden md:block text-stone-600 text-lg">
             Discover beautiful floral arrangements from our curated collections
           </SlideInAnimation>
         </div>
 
         {/* Collections with Products */}
-        <div className="space-y-12 md:space-y-20">
+        <div className="space-y-8 md:space-y-20">
           {collectionsWithProducts.map((collection, collectionIndex) => (
-            <div key={collection.id} className="space-y-8">
-              {/* Collection Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-stone-900 mb-1 md:mb-2">
+            <div key={collection.id} className="space-y-3 md:space-y-8">
+              {/* Collection Header: name on the left, "See all" on the right, one line on phones too */}
+              <div className="flex flex-row items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <h2 className="truncate text-lg sm:text-3xl md:text-4xl font-serif font-bold text-stone-900 md:mb-2">
                     {collection.title}
                   </h2>
                 </div>
@@ -82,9 +82,10 @@ const Products = async () => {
                 {collection.handle && (
                   <a
                     href={`/collections/${collection.handle}`}
-                    className="group inline-flex items-center gap-2 text-stone-800 hover:text-stone-900 font-medium"
+                    className="group inline-flex min-h-10 shrink-0 items-center gap-1 sm:gap-2 text-sm sm:text-base text-emerald-800 sm:text-stone-800 hover:text-stone-900 font-medium"
                   >
-                    <span>View Collection</span>
+                    <span className="sm:hidden">See all</span>
+                    <span className="hidden sm:inline">View Collection</span>
                     <ChevronRight
                       size={18}
                       className="group-hover:translate-x-1 transition-transform"
@@ -103,14 +104,14 @@ const Products = async () => {
 
               {/* Divider between collections */}
               {collectionIndex < collectionsWithProducts.length - 1 && (
-                <div className="h-px bg-gradient-to-r from-transparent via-stone-200 to-transparent"></div>
+                <div className="hidden md:block h-px bg-gradient-to-r from-transparent via-stone-200 to-transparent"></div>
               )}
             </div>
           ))}
         </div>
 
         {/* View All Collections Button */}
-        <div className="mt-20 pt-8 border-t border-stone-200">
+        <div className="hidden md:block mt-20 pt-8 border-t border-stone-200">
           <div className="text-center">
             <div className="inline-flex flex-col items-center gap-6">
               <p className="text-stone-600 text-lg">Ready to explore more?</p>

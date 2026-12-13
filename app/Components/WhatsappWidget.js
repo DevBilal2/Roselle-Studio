@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
+import { WHATSAPP_NUMBER } from "../lib/storeConfig";
 
 // Lazy load the entire FloatingWhatsApp library to reduce initial bundle
 const FloatingWhatsApp = dynamic(
@@ -17,6 +18,8 @@ export default function WhatsAppWidgetClient() {
   useEffect(() => {
     // Use requestIdleCallback for mobile performance
     const loadWidget = () => {
+      // Phones have the WhatsApp tab in the bottom bar, so the floating button is not loaded there
+      if (window.matchMedia("(max-width: 767px)").matches) return;
       setMounted(true);
     };
 
@@ -37,9 +40,9 @@ export default function WhatsAppWidgetClient() {
   }
 
   return (
-    <div className="fixed bottom-6 left-6 z-50">
+    <div className="fixed bottom-6 left-6 z-50 hidden md:block">
       <FloatingWhatsApp
-        phoneNumber="923436951448"
+        phoneNumber={WHATSAPP_NUMBER}
         accountName="Rosélle Studio"
         avatar="/image.png"
         statusMessage="Typically replies within minutes"

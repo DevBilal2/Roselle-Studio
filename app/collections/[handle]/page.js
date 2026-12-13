@@ -58,9 +58,9 @@ export default async function CollectionPage({ params }) {
   return (
     <div className="min-h-screen bg-gradient-to-b from-stone-50 to-white">
       {/* Title on top */}
-      <div className="bg-gradient-to-r from-stone-800 to-stone-900 text-white py-12 px-4 sm:py-16 sm:px-5">
+      <div className="bg-gradient-to-r from-stone-800 to-stone-900 text-white py-5 px-4 sm:py-16 sm:px-5">
         <div className="mx-auto max-w-7xl min-w-0">
-          <div className="mb-6">
+          <div className="mb-6 hidden sm:block">
             <Link
               href="/"
               className="inline-flex min-h-10 items-center gap-2 text-stone-300 touch-manipulation transition-colors hover:text-white"
@@ -68,15 +68,15 @@ export default async function CollectionPage({ params }) {
               ← Back to Home
             </Link>
           </div>
-          <h1 className="text-3xl font-bold sm:text-4xl md:text-5xl">
+          <h1 className="text-2xl font-bold sm:text-4xl md:text-5xl">
             {collection.title}
           </h1>
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl min-w-0 px-4 py-8 sm:px-5">
-        <div className="mb-6">
-          <p className="text-stone-600">
+      <div className="mx-auto max-w-7xl min-w-0 px-4 py-4 sm:px-5 sm:py-8">
+        <div className="mb-4 sm:mb-6">
+          <p className="text-sm text-stone-600 sm:text-base">
             <span className="font-bold text-stone-800">{products.length}</span>{" "}
             {products.length === 1 ? "product" : "products"}
           </p>

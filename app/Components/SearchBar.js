@@ -4,7 +4,8 @@ import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 
-export default function SearchSortBar() {
+// searchOnly: phones and tablets get just the search box here (sorting sits next to the Filter button)
+export default function SearchSortBar({ searchOnly = false }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -86,6 +87,35 @@ export default function SearchSortBar() {
     });
     router.push(`${pathname}?${queryString}`, { scroll: false });
   };
+
+  if (searchOnly) {
+    return (
+      <form onSubmit={handleSearchSubmit} role="search" className="mb-3">
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" size={18} aria-hidden="true" />
+          <input
+            type="search"
+            value={searchValue}
+            onChange={handleSearchChange}
+            enterKeyHint="search"
+            placeholder="Search flowers, bouquets..."
+            aria-label="Search products"
+            className="w-full rounded-full border border-stone-200 bg-stone-50 py-3 pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden text-base text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/40"
+          />
+          {searchValue && (
+            <button
+              type="button"
+              onClick={clearSearch}
+              aria-label="Clear search"
+              className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-stone-500 active:bg-stone-200"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      </form>
+    );
+  }
 
   return (
     <div className="bg-white rounded-2xl shadow-lg p-4 mb-8">

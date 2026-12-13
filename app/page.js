@@ -9,7 +9,20 @@ import { DELIVERY_CITIES_TEXT } from "./lib/storeConfig";
 // Loading skeleton for CompaniesSection
 function CompaniesSectionSkeleton() {
   return (
-    <div className="py-20 bg-gradient-to-b from-stone-50 to-white">
+    <>
+    {/* Phones: placeholder for the round category row */}
+    <div className="bg-white px-4 pt-6 pb-5 md:hidden">
+      <div className="mb-4 h-6 w-40 animate-pulse rounded bg-stone-200"></div>
+      <div className="flex gap-4 overflow-hidden">
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="flex shrink-0 flex-col items-center gap-2">
+            <div className="h-[4.5rem] w-[4.5rem] animate-pulse rounded-full bg-stone-200"></div>
+            <div className="h-3 w-12 animate-pulse rounded bg-stone-200"></div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div className="hidden md:block py-20 bg-gradient-to-b from-stone-50 to-white">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <div className="h-12 bg-stone-200 rounded-lg w-64 mx-auto mb-6 animate-pulse"></div>
@@ -22,6 +35,7 @@ function CompaniesSectionSkeleton() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 
