@@ -25,7 +25,7 @@ export default function Loading() {
           <div className="lg:w-3/4">
             <div className="h-12 bg-stone-200 rounded-lg mb-6 animate-pulse"></div>
             <div className="h-6 w-48 bg-stone-200 rounded mb-6 animate-pulse"></div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
               {[...Array(8)].map((_, i) => (
                 <div key={i} className="h-80 bg-stone-200 rounded-xl animate-pulse"></div>
               ))}

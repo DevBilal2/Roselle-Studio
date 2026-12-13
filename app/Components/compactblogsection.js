@@ -35,35 +35,39 @@ const CompactBlogSection = async ({ showTitle = true, limit = 3, blogHandle = BL
   const latestPosts = blogPosts.slice(0, limit);
 
   return (
-    <section id="blog" className="py-12 px-5 bg-white">
+    <section id="blog" className="py-6 px-4 sm:px-5 md:py-12 bg-white">
       <div className="max-w-7xl mx-auto">
         {showTitle && (
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center justify-between mb-3 md:mb-8">
             <div>
-              <div className="inline-flex items-center gap-2 mb-2">
+              <div className="hidden md:inline-flex items-center gap-2 mb-2">
                 <BookOpen size={18} className="text-amber-600" />
                 <span className="text-sm font-medium text-amber-600 uppercase tracking-wider">
                   Latest Articles
                 </span>
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-stone-800">
+              <h2 className="text-lg md:text-3xl font-bold text-stone-800">
                 From Our Blog
               </h2>
             </div>
             <Link
               href="/blogpage"
-              className="inline-flex items-center gap-2 text-stone-600 hover:text-stone-800 text-sm font-medium"
+              className="inline-flex min-h-10 items-center gap-1 md:gap-2 text-emerald-800 md:text-stone-600 hover:text-stone-800 text-sm font-medium"
             >
-              View all
+              <span className="md:hidden">See all</span>
+              <span className="hidden md:inline">View all</span>
               <ArrowRight size={16} />
             </Link>
           </div>
         )}
 
         {latestPosts.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          // Phones: posts in one row you swipe sideways; bigger screens: the grid
+          <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-5 sm:px-5 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
             {latestPosts.map((post) => (
-              <BlogCard key={post.id} post={post} compact={false} />
+              <div key={post.id} className="w-[82%] shrink-0 snap-start md:w-auto">
+                <BlogCard post={post} compact={false} />
+              </div>
             ))}
           </div>
         ) : (
@@ -73,7 +77,7 @@ const CompactBlogSection = async ({ showTitle = true, limit = 3, blogHandle = BL
         )}
 
         {showTitle && (
-          <div className="text-center mt-8">
+          <div className="hidden md:block text-center mt-8">
             <Link
               href="/blogpage"
               className="inline-flex items-center gap-2 px-6 py-2.5 border border-stone-300 text-stone-700 rounded-full hover:bg-stone-50 transition-colors font-medium"

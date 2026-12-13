@@ -34,11 +34,7 @@ export default function NavBarScrollEffect() {
   }, []);
   return (
     <NavBar
-      className={
-        scrolled
-          ? " bg-opacity-50 backdrop-blur-lg shadow-sm bg-opacity-50 bg-transparent shadow-white/20"
-          : ""
-      }
+      className={scrolled ? " shadow-md" : ""}
       ulClassName={scrolled ? "" : "bg-black shadow-sm bg-opacity-50 "}
     />
   );

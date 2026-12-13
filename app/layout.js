@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_URL, DELIVERY_SUMMARY } from "./lib/storeConfig";
 import "./globals.css";
+import MobileTabBar from "./Components/Navbar/MobileTabBar";
 
 // Use ClientOnlyWrapper for client-only components (handles ssr: false internally)
 const ClientOnlyWrapper = dynamic(
@@ -47,6 +48,8 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  // Lets the phone tab bar keep clear of the iPhone home bar
+  viewportFit: "cover",
 };
 
 export const metadata = {
@@ -109,12 +112,14 @@ export default function RootLayout({ children }) {
             `
           }} />
         </head>
-        <body className={`${geistSans.variable} ${geistMono.variable}`}>
+        <body className={`${geistSans.variable} ${geistMono.variable} pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0`}>
           <NavBarScrollEffect />
           {children}
           {/* Client-only components loaded after page is interactive */}
           <ClientOnlyWrapper />
           <Footer />
+          {/* Phones: the bottom tab bar (body has room for it at the bottom) */}
+          <MobileTabBar />
           <SpeedInsights />
         </body>
       </html>

@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/app/context/CartContext";
 import { formatProductPrice } from "@/app/lib/formatProductPrice";
-import { DELIVERY_SUMMARY } from "@/app/lib/storeConfig";
+import { DELIVERY_SUMMARY, WHATSAPP_NUMBER } from "@/app/lib/storeConfig";
 import {
   ShoppingBag,
   Heart,
@@ -33,8 +33,10 @@ export default function ProductDetail({ product }) {
   );
   const [addedToWishlist, setAddedToWishlist] = useState(false);
   const [activeTab, setActiveTab] = useState("description");
+  const [mobileImage, setMobileImage] = useState(0);
   const { addToCart } = useCart();
   const images = product.images || [product.image];
+  const galleryImages = images.filter(Boolean).length > 0 ? images.filter(Boolean) : [null];
 
   const reviews = [];
 
@@ -67,86 +69,93 @@ export default function ProductDetail({ product }) {
   return (
     <div className="min-h-screen bg-gradient-to-b from-stone-50/30 to-white">
       {/* Back Navigation */}
-      <div className="px-5 lg:px-8 xl:px-[8%] py-4">
+      <div className="px-4 sm:px-5 lg:px-8 xl:px-[8%] py-1 sm:py-4">
         <a
           href="/allproducts"
-          className="inline-flex items-center gap-2 text-stone-600 hover:text-stone-800 transition-colors"
+          className="inline-flex min-h-10 items-center gap-1 sm:gap-2 text-sm sm:text-base text-stone-600 hover:text-stone-800 transition-colors"
         >
           <ChevronLeft size={20} />
           <span>Back to Products</span>
         </a>
       </div>
 
-      <div className="mx-auto px-0 py-4 lg:px-8 lg:py-4 xl:px-[8%]">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
-          {/* Mobile: full-width stack — no side gaps, images flush */}
-          <div className="flex flex-col gap-0 lg:hidden">
-            {(images.filter(Boolean).length > 0
-              ? images.filter(Boolean)
-              : [null]
-            ).map((img, index) => (
-              <div
-                key={index}
-                className="relative aspect-square w-full overflow-hidden bg-stone-100"
-              >
-                {img ? (
-                  <Image
-                    src={img}
-                    alt={`${product.Heading} - ${index + 1}`}
-                    fill
-                    className="object-cover object-center"
-                    sizes="100vw"
-                    priority={index === 0}
-                    quality={75}
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center">
-                    <span className="text-8xl text-stone-300">🌸</span>
-                  </div>
-                )}
-                {index === 0 && (
-                  <>
-                    <div className="absolute left-3 top-3 flex flex-col gap-2">
-                      {product.isNew && (
-                        <span className="rounded-full border border-emerald-700 bg-emerald-600 px-3 py-1 text-xs font-medium text-white">
-                          New Arrival
-                        </span>
-                      )}
-                      {product.bestSeller && (
-                        <span className="rounded-full border border-amber-700 bg-amber-600 px-3 py-1 text-xs font-medium text-white">
-                          Best Seller
-                        </span>
-                      )}
-                      {product.discount && (
-                        <span className="rounded-full border border-stone-900 bg-stone-800 px-3 py-1 text-xs font-medium text-white">
-                          {product.discount}% OFF
-                        </span>
-                      )}
+      <div className="mx-auto px-0 pb-4 sm:py-4 lg:px-8 lg:py-4 xl:px-[8%]">
+        <div className="grid grid-cols-1 gap-4 sm:gap-8 lg:grid-cols-2 lg:gap-12">
+          {/* Phones: swipe sideways through the photos; the counter shows which one you are on */}
+          <div className="relative lg:hidden">
+            <div
+              className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                const i = Math.round(el.scrollLeft / el.clientWidth);
+                if (i !== mobileImage) setMobileImage(i);
+              }}
+            >
+              {galleryImages.map((img, index) => (
+                <div
+                  key={index}
+                  className="relative aspect-square w-full shrink-0 snap-center overflow-hidden bg-stone-100"
+                >
+                  {img ? (
+                    <Image
+                      src={img}
+                      alt={`${product.Heading} - ${index + 1}`}
+                      fill
+                      className="object-cover object-center"
+                      sizes="100vw"
+                      priority={index === 0}
+                      quality={75}
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center">
+                      <span className="text-8xl text-stone-300">🌸</span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleWishlist}
-                      aria-label={
-                        addedToWishlist
-                          ? `Remove ${product.Heading} from wishlist`
-                          : `Add ${product.Heading} to wishlist`
-                      }
-                      className="absolute right-3 top-3 rounded-full border border-stone-200 bg-white/90 p-3 shadow-sm backdrop-blur-sm transition-all hover:scale-110 hover:shadow-md"
-                    >
-                      <Heart
-                        size={22}
-                        aria-hidden="true"
-                        className={
-                          addedToWishlist
-                            ? "fill-stone-700 text-stone-700"
-                            : "text-stone-600"
-                        }
-                      />
-                    </button>
-                  </>
-                )}
-              </div>
-            ))}
+                  )}
+                </div>
+              ))}
+            </div>
+            {galleryImages.length > 1 && (
+              <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
+                {mobileImage + 1} / {galleryImages.length}
+              </span>
+            )}
+            <div className="absolute left-3 top-3 flex flex-col gap-2">
+              {product.isNew && (
+                <span className="rounded-full border border-emerald-700 bg-emerald-600 px-3 py-1 text-xs font-medium text-white">
+                  New Arrival
+                </span>
+              )}
+              {product.bestSeller && (
+                <span className="rounded-full border border-amber-700 bg-amber-600 px-3 py-1 text-xs font-medium text-white">
+                  Best Seller
+                </span>
+              )}
+              {product.discount && (
+                <span className="rounded-full border border-stone-900 bg-stone-800 px-3 py-1 text-xs font-medium text-white">
+                  {product.discount}% OFF
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={handleWishlist}
+              aria-label={
+                addedToWishlist
+                  ? `Remove ${product.Heading} from wishlist`
+                  : `Add ${product.Heading} to wishlist`
+              }
+              className="absolute right-3 top-3 rounded-full border border-stone-200 bg-white/90 p-3 shadow-sm backdrop-blur-sm transition-all hover:scale-110 hover:shadow-md"
+            >
+              <Heart
+                size={22}
+                aria-hidden="true"
+                className={
+                  addedToWishlist
+                    ? "fill-stone-700 text-stone-700"
+                    : "text-stone-600"
+                }
+              />
+            </button>
           </div>
 
           {/* Desktop: main + thumbnails */}
@@ -245,7 +254,7 @@ export default function ProductDetail({ product }) {
           </div>
 
           {/* Product Info Section */}
-          <div className="px-5 lg:px-0">
+          <div className="px-4 sm:px-5 lg:px-0">
             {/* Brand & Category */}
             <div className="mb-4">
               <span className="text-sm font-medium text-stone-600 uppercase tracking-wider">
@@ -264,7 +273,7 @@ export default function ProductDetail({ product }) {
             </div>
 
             {/* Product Title */}
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-stone-800 mb-4">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight text-stone-800 mb-3 sm:mb-4">
               {product.Heading}
             </h1>
 
@@ -280,7 +289,7 @@ export default function ProductDetail({ product }) {
             {/* Price */}
             <div className="mb-6">
               <div className="flex items-baseline gap-3">
-                <span className="text-4xl md:text-5xl font-bold text-stone-800">
+                <span className="text-3xl md:text-5xl font-bold text-stone-800">
                   {formatProductPrice(product)}
                 </span>
                 {product.originalPrice && (
@@ -562,6 +571,32 @@ export default function ProductDetail({ product }) {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Phones: price and Add to cart stay at the bottom of the screen while you read.
+          The WhatsApp button opens a chat that already names this product. */}
+      <div className="fixed inset-x-0 bottom-0 z-[999] flex items-center gap-3 border-t border-stone-200 bg-white/95 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur-md md:hidden">
+        <a
+          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi, I'd like to ask about ${product.Heading}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Ask about this on WhatsApp"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white touch-manipulation"
+        >
+          <MessageCircle size={20} aria-hidden="true" />
+        </a>
+        <div className="min-w-0">
+          <p className="text-xs text-stone-500">Price</p>
+          <p className="truncate text-base font-bold text-stone-900">{formatProductPrice(product)}</p>
+        </div>
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          className="ml-auto flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-stone-900 px-4 font-semibold text-white touch-manipulation active:bg-stone-800"
+        >
+          <ShoppingBag size={18} aria-hidden="true" />
+          Add to cart
+        </button>
       </div>
     </div>
   );

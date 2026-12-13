@@ -9,8 +9,10 @@ const CartIcon = () => {
   return (
     <button
       onClick={toggleCart}
-      className="fixed bottom-6 right-6 z-40 p-4 bg-gradient-to-r from-stone-800 to-stone-900 text-white rounded-full shadow-2xl hover:shadow-3xl hover:scale-110 transition-all duration-300 group"
+      aria-label="View cart"
+      className="fixed bottom-6 right-6 z-40 hidden p-4 md:block bg-gradient-to-r from-stone-800 to-stone-900 text-white rounded-full shadow-2xl hover:shadow-3xl hover:scale-110 transition-all duration-300 group"
     >
+      {/* Phones use the Cart tab in the bottom bar instead */}
       <div className="relative">
         <ShoppingBag size={24} />
         {getCartCount() > 0 && (
