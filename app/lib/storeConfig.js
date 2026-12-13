@@ -15,7 +15,7 @@ export const BLOG_HANDLE = "news";
 
 /** The shop's WhatsApp number: country code then number, digits only.
  *  Used by the WhatsApp button, the phone tab bar and the product page. */
-export const WHATSAPP_NUMBER = "923436951448";
+export const WHATSAPP_NUMBER = "923318416181";
 
 /** Collections shown as cards in the homepage "Featured Collections" section, in order. */
 export const HOME_COLLECTION_CARDS = [

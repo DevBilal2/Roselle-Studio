@@ -127,8 +127,8 @@ const Contact = () => {
               </div>
               <div>
                 <p className="text-sm text-stone-600">Call Us</p>
-                <a href="tel:+923436951448" className="font-semibold text-stone-800 hover:text-amber-600 transition-colors">
-                  +92 343 6951448
+                <a href="tel:+923318416181" className="font-semibold text-stone-800 hover:text-amber-600 transition-colors">
+                  +92 331 8416181
                 </a>
               </div>
             </div>
