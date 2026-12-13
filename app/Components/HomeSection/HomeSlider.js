@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import {
   ChevronLeft,
@@ -42,6 +42,7 @@ const slides = [
 
 export default function HomeSlider() {
   const [current, setCurrent] = useState(0);
+  const touchStartX = useRef(null);
 
   const next = useCallback(() => {
     setCurrent((prev) => (prev + 1) % slides.length);
@@ -88,7 +89,20 @@ export default function HomeSlider() {
   return (
     <div className="w-full max-w-none">
       <div className="relative">
-        <div className="relative w-full overflow-hidden rounded-none shadow-none">
+        {/* Phones: the whole 16:9 picture shows (its words are part of the picture), and a finger swipe changes slides */}
+        <div
+          className="relative w-full overflow-hidden rounded-none shadow-none"
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const moved = e.changedTouches[0].clientX - touchStartX.current;
+            touchStartX.current = null;
+            if (moved < -40) next();
+            else if (moved > 40) prev();
+          }}
+        >
           <div
             className="flex transition-transform duration-700 ease-in-out"
             style={{ transform: `translateX(-${current * 100}%)` }}
@@ -96,7 +110,7 @@ export default function HomeSlider() {
             {slides.map((slide) => (
               <div
                 key={slide.id}
-                className="relative h-[max(14rem,calc(100dvh-5rem))] min-h-[14rem] w-full min-w-full shrink-0"
+                className="relative aspect-[16/9] w-full min-w-full shrink-0 md:aspect-auto md:h-[max(14rem,calc(100dvh-5rem))] md:min-h-[14rem]"
               >
                 <Image
                   src={slide.image}
@@ -108,7 +122,7 @@ export default function HomeSlider() {
                   quality={70}
                 />
 
-                <div className="absolute bottom-[18%] left-1/2 z-10 w-[90%] max-w-[280px] -translate-x-1/2 translate-y-1/2 sm:bottom-[22%] sm:max-w-none sm:w-auto md:bottom-[25%] md:left-[25%] md:w-auto md:max-w-none">
+                <div className="absolute z-10 hidden -translate-x-1/2 translate-y-1/2 md:block md:bottom-[25%] md:left-[25%] md:w-auto md:max-w-none">
                   <Link
                     href={slide.buttonLink}
                     className="flex items-center justify-center gap-1.5 sm:gap-2 px-5 py-2.5 sm:px-6 sm:py-3 md:px-8 md:py-4 bg-stone-800/95 backdrop-blur-sm text-white rounded-full hover:bg-stone-900 transition-all duration-300 shadow-2xl hover:shadow-3xl font-semibold text-sm sm:text-base md:text-lg border-2 border-white/20 hover:scale-105 active:scale-95 md:hover:scale-110 touch-manipulation"
@@ -131,19 +145,35 @@ export default function HomeSlider() {
           type="button"
           onClick={prev}
           aria-label="Previous slide"
-          className="absolute left-2 top-1/2 z-20 -translate-y-1/2 rounded-full border border-stone-200 bg-white/95 p-2.5 shadow-xl backdrop-blur-sm transition hover:scale-110 touch-manipulation sm:left-4 sm:p-3"
+          className="absolute left-2 top-1/2 z-20 -translate-y-1/2 rounded-full border border-stone-200 bg-white/90 p-1.5 shadow-md backdrop-blur-sm transition hover:scale-110 touch-manipulation sm:left-4 sm:p-3 sm:shadow-xl"
         >
-          <ChevronLeft className="h-5 w-5 text-stone-900 sm:h-6 sm:w-6" aria-hidden="true" />
+          <ChevronLeft className="h-4 w-4 text-stone-900 sm:h-6 sm:w-6" aria-hidden="true" />
         </button>
 
         <button
           type="button"
           onClick={next}
           aria-label="Next slide"
-          className="absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-full border border-stone-200 bg-white/95 p-2.5 shadow-xl backdrop-blur-sm transition hover:scale-110 touch-manipulation sm:right-4 sm:p-3"
+          className="absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-full border border-stone-200 bg-white/90 p-1.5 shadow-md backdrop-blur-sm transition hover:scale-110 touch-manipulation sm:right-4 sm:p-3 sm:shadow-xl"
         >
-          <ChevronRight className="h-5 w-5 text-stone-900 sm:h-6 sm:w-6" aria-hidden="true" />
+          <ChevronRight className="h-4 w-4 text-stone-900 sm:h-6 sm:w-6" aria-hidden="true" />
         </button>
+      </div>
+
+      {/* Phones: the slide's button sits under the picture, so it covers none of it */}
+      <div className="px-4 pt-4 md:hidden">
+        <Link
+          href={slides[current].buttonLink}
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-stone-900 px-6 py-3.5 text-base font-semibold text-white shadow-lg transition active:scale-[0.98] touch-manipulation"
+          aria-label={slides[current].isB2B ? "Contact us for business inquiries" : "Shop all products"}
+        >
+          {slides[current].isB2B ? (
+            <Phone className="shrink-0" size={18} aria-hidden="true" />
+          ) : (
+            <ShoppingBag className="shrink-0" size={18} aria-hidden="true" />
+          )}
+          <span>{slides[current].buttonText}</span>
+        </Link>
       </div>
 
       <div

@@ -137,10 +137,10 @@ const Contact = () => {
               <div className="p-3 bg-stone-800 rounded-full border border-stone-900">
                 <Mail size={20} className="text-white" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm text-stone-600">Email Us</p>
-                <a href="mailto:rosellestudioofficial@gmail.com" className="font-semibold text-stone-800 hover:text-amber-600 transition-colors">
-                  rosellestudioofficial@gmail.com
+                <a href="mailto:official@rosellestudio.pk" className="break-all font-semibold text-stone-800 hover:text-amber-600 transition-colors">
+                  official@rosellestudio.pk
                 </a>
               </div>
             </div>

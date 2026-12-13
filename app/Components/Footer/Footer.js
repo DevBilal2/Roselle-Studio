@@ -8,7 +8,7 @@ const navLinkClass =
 
 export const Footer = () => {
   return (
-    <footer className="w-full border-t border-stone-200 bg-stone-50/80 px-6 py-12 text-stone-800 sm:px-8 lg:px-10 lg:py-14 xl:px-[8%]">
+    <footer className="w-full border-t border-stone-200 bg-stone-50/80 px-6 pt-12 pb-24 text-stone-800 sm:px-8 md:pb-12 lg:px-10 lg:py-14 xl:px-[8%]">
       <div className="w-full max-w-none">
         {/* Brand */}
         <div className="flex items-start gap-4">
@@ -56,30 +56,24 @@ export const Footer = () => {
 
         {/* Contact (stacked) + Facebook & Instagram — single divider is nav border-b above */}
         <div className="mt-8">
-          <div className="flex flex-col items-center gap-8 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
-            <div className="flex flex-col items-center gap-1 text-center text-sm text-stone-800 sm:items-start sm:text-left">
+          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
+            <div className="flex flex-col items-start text-left text-sm text-stone-800">
               <a
                 href="tel:+923436951448"
-                className="min-h-10 font-medium touch-manipulation hover:text-stone-900 inline-flex items-center justify-center sm:justify-start"
+                className="min-h-10 font-medium touch-manipulation hover:text-stone-900 inline-flex items-center"
               >
                 +92 343 6951448
               </a>
-              <span className="text-stone-300 select-none" aria-hidden>
-                ·
-              </span>
               <a
-                href="mailto:rosellestudioofficial@gmail.com"
-                className="break-all font-medium touch-manipulation hover:text-stone-900"
+                href="mailto:official@rosellestudio.pk"
+                className="min-h-10 break-all font-medium touch-manipulation hover:text-stone-900 inline-flex items-center"
               >
-                rosellestudioofficial@gmail.com
+                official@rosellestudio.pk
               </a>
-              <span className="text-stone-300 select-none" aria-hidden>
-                ·
-              </span>
-              <span className="font-medium">Lahore, Pakistan</span>
+              <span className="min-h-10 font-medium inline-flex items-center">Lahore, Pakistan</span>
             </div>
 
-            <div className="flex shrink-0 items-center justify-center gap-3 sm:justify-end">
+            <div className="flex shrink-0 items-center justify-start gap-3 sm:justify-end">
               <a
                 href="https://facebook.com"
                 target="_blank"

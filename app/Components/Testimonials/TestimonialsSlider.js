@@ -67,7 +67,7 @@ export default function TestimonialsSlider({ testimonials }) {
       {/* Custom Navigation — centered on swiper edge so most of the control sits in section padding, not on cards */}
       <div
         ref={prevRef}
-        className="testimonial-prev absolute left-0 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 md:-translate-x-[55%] lg:-translate-x-[60%]"
+        className="testimonial-prev absolute left-0 top-1/2 z-10 hidden sm:block -translate-x-1/2 -translate-y-1/2 md:-translate-x-[55%] lg:-translate-x-[60%]"
       >
         <button
           type="button"
@@ -80,7 +80,7 @@ export default function TestimonialsSlider({ testimonials }) {
 
       <div
         ref={nextRef}
-        className="testimonial-next absolute right-0 top-1/2 z-10 translate-x-1/2 -translate-y-1/2 md:translate-x-[55%] lg:translate-x-[60%]"
+        className="testimonial-next absolute right-0 top-1/2 z-10 hidden sm:block translate-x-1/2 -translate-y-1/2 md:translate-x-[55%] lg:translate-x-[60%]"
       >
         <button
           type="button"

@@ -2,7 +2,6 @@
 import React from "react";
 import ProductsGrid from "./ServixeBoxGrid"; // Client component
 import SlideInAnimation from "./SlideInAnimation";
-import Link from "next/link";
 import {
   fetchShopifyCollections,
   fetchShopifyProducts,
@@ -37,61 +36,19 @@ const Products = async () => {
     }
   }
 
-  // If no collections have products, show a fallback message
+  // No products in any collection yet: show nothing here, so the home page has no empty box
   if (collectionsWithProducts.length === 0) {
-    return (
-      <div
-        id="products"
-        className="scroll-mt-16 py-20 bg-gradient-to-b from-stone-50 to-white px-4"
-      >
-        <div className="container mx-auto">
-          <div className="text-center mb-16 max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-3 px-6 py-3 bg-white/80 backdrop-blur-sm rounded-full border border-stone-200 shadow-sm mb-6">
-              <Flower2 size={20} className="text-amber-600" />
-              <span className="text-sm font-medium text-stone-700">
-                Featured Collections
-              </span>
-            </div>
-
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-stone-900 mb-6">
-              Our Featured Collections
-            </h2>
-            <p className="text-stone-600 text-lg">
-              Discover beautiful floral arrangements from our curated
-              collections
-            </p>
-          </div>
-
-          <div className="py-20 text-center bg-stone-50/50 rounded-2xl border border-stone-200">
-            <div className="text-8xl mb-6 opacity-30">🌸</div>
-            <h3 className="text-2xl font-bold text-stone-700 mb-4">
-              No Products Available
-            </h3>
-            <p className="text-stone-600 max-w-md mx-auto mb-8">
-              Our collections are currently being updated. Please check back
-              soon!
-            </p>
-            <Link
-              href="/"
-              className="inline-flex items-center gap-3 px-8 py-3 bg-stone-800 text-white rounded-lg hover:bg-stone-900 transition-all duration-300 shadow-lg hover:shadow-xl font-medium"
-            >
-              <ShoppingBag size={20} />
-              <span>Return to Home</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (
     <div
       id="products"
-      className="scroll-mt-16 py-20 bg-gradient-to-b from-stone-50 to-white px-4"
+      className="scroll-mt-16 py-12 md:py-20 bg-gradient-to-b from-stone-50 to-white px-4"
     >
       <div className="container mx-auto">
         {/* Section Header */}
-        <div className="text-center mb-16 max-w-3xl mx-auto">
+        <div className="text-center mb-10 md:mb-16 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-3 px-6 py-3 bg-white/80 backdrop-blur-sm rounded-full border border-stone-200 shadow-sm mb-6">
             <Flower2 size={20} className="text-amber-600" />
             <span className="text-sm font-medium text-stone-700">
@@ -101,7 +58,7 @@ const Products = async () => {
 
           <SlideInAnimation
             delay={400}
-            className="text-4xl md:text-5xl font-serif font-bold text-stone-900 mb-6"
+            className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-stone-900 mb-3 md:mb-6"
           >
             Our Featured Collections
           </SlideInAnimation>
@@ -111,13 +68,13 @@ const Products = async () => {
         </div>
 
         {/* Collections with Products */}
-        <div className="space-y-20">
+        <div className="space-y-12 md:space-y-20">
           {collectionsWithProducts.map((collection, collectionIndex) => (
             <div key={collection.id} className="space-y-8">
               {/* Collection Header */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                  <h2 className="text-3xl md:text-4xl font-serif font-bold text-stone-900 mb-2">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-stone-900 mb-1 md:mb-2">
                     {collection.title}
                   </h2>
                 </div>

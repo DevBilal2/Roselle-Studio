@@ -20,20 +20,20 @@ export default async function CollectionsSection() {
   ).slice(0, 4);
 
   return (
-    <section className="py-20 bg-gradient-to-b from-stone-50 to-white">
+    <section className="py-12 md:py-20 bg-gradient-to-b from-stone-50 to-white">
       <div className="container mx-auto px-4">
         {/* Header */}
-        <div className="text-center mb-16">
-          <h2 className="text-5xl md:text-6xl font-serif font-bold text-stone-900 mb-6">
+        <div className="text-center mb-8 md:mb-16">
+          <h2 className="text-3xl sm:text-4xl md:text-6xl font-serif font-bold text-stone-900 mb-3 md:mb-6">
             Featured Collections
           </h2>
-          <p className="text-stone-600 text-xl max-w-3xl mx-auto">
+          <p className="text-stone-600 text-base md:text-xl max-w-3xl mx-auto">
             Explore our most beautiful floral collections
           </p>
         </div>
 
-        {/* Collections Grid - 2x4 Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+        {/* Collections grid: two side by side on phones, four in a row on wide screens */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8 max-w-7xl mx-auto">
           {collectionData.map((collection) => {
             // Get the collection handle for the URL parameter
             const collectionHandle =
@@ -44,10 +44,10 @@ export default async function CollectionsSection() {
                 {/* Collection Card */}
                 <a
                   href={`/collections/${collectionHandle}`}
-                  className="block relative h-96 rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
+                  className="block relative aspect-[4/5] md:aspect-auto md:h-96 rounded-xl md:rounded-2xl overflow-hidden shadow-md md:shadow-xl hover:shadow-2xl transition-all duration-500 md:hover:-translate-y-2"
                 >
                   {/* Background Image/Color */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-stone-100 to-amber-100">
+                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-900 to-emerald-700">
                     {/* Collection Image */}
                     {collection.image ? (
                       <Image
@@ -55,7 +55,7 @@ export default async function CollectionsSection() {
                         alt={collection.altText || collection.title}
                         fill
                         className="object-cover"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        sizes="(max-width: 1024px) 50vw, 25vw"
                         loading={collection.id === 1 ? "eager" : "lazy"}
                         priority={collection.id === 1}
                         quality={70}
@@ -65,29 +65,28 @@ export default async function CollectionsSection() {
                     ) : (
                       /* Fallback icon if no image */
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="text-7xl opacity-50">
+                        <div className="text-5xl md:text-7xl opacity-60">
                           {getCollectionIcon(collection.title)}
                         </div>
                       </div>
                     )}
                   </div>
 
-                  {/* Overlay Gradient */}
-                  <div
-                    className={`absolute inset-0 ${collection.bgColor}`}
-                  ></div>
+                  {/* Dark fade at the bottom so the white name can always be read */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
 
                   {/* Text Content */}
-                  <div className="absolute inset-0 flex flex-col justify-end p-8">
-                    <h3 className="text-3xl font-bold text-white mb-2">
+                  <div className="absolute inset-0 flex flex-col justify-end p-3 sm:p-5 md:p-8">
+                    <h3 className="text-base sm:text-xl md:text-3xl font-bold leading-tight text-white md:mb-2">
                       {collection.title}
                     </h3>
-                    <p className="text-white/90 mb-1">{collection.subtitle}</p>
-                    <p className="text-white/80 text-sm">{collection.count}</p>
+                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-white/90 md:hidden">
+                      Shop now <ChevronRight size={14} aria-hidden="true" />
+                    </span>
                   </div>
 
-                  {/* Hover Overlay */}
-                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                  {/* Hover Overlay (mouse only) */}
+                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden md:flex items-center justify-center">
                     <div className="px-6 py-3 bg-white text-stone-900 font-semibold rounded-full flex items-center gap-2">
                       Shop Now
                       <ArrowRight size={18} />
@@ -100,14 +99,14 @@ export default async function CollectionsSection() {
         </div>
 
         {/* CTA Section */}
-        <div className="mt-20 text-center">
-          <div className="inline-flex flex-col items-center gap-6">
-            <p className="text-stone-700 text-lg">
+        <div className="mt-10 md:mt-20 text-center">
+          <div className="inline-flex w-full flex-col items-center gap-4 md:w-auto md:gap-6">
+            <p className="text-stone-700 text-base md:text-lg">
               Discover our complete collection
             </p>
             <a
               href="/allproducts"
-              className="inline-flex items-center gap-4 px-10 py-5 bg-stone-900 text-white rounded-xl hover:bg-stone-800 transition-all duration-300 shadow-2xl hover:shadow-3xl text-xl font-semibold group"
+              className="inline-flex w-full items-center justify-center gap-3 px-6 py-3.5 md:w-auto md:gap-4 md:px-10 md:py-5 bg-stone-900 text-white rounded-xl hover:bg-stone-800 transition-all duration-300 shadow-lg md:shadow-2xl hover:shadow-3xl text-base md:text-xl font-semibold group"
             >
               View All Products
               <ChevronRight
