@@ -59,10 +59,10 @@ export const Footer = () => {
           <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
             <div className="flex flex-col items-start text-left text-sm text-stone-800">
               <a
-                href="tel:+923436951448"
+                href="tel:+923318416181"
                 className="min-h-10 font-medium touch-manipulation hover:text-stone-900 inline-flex items-center"
               >
-                +92 343 6951448
+                +92 331 8416181
               </a>
               <a
                 href="mailto:official@rosellestudio.pk"
