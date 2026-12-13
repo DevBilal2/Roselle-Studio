@@ -65,12 +65,13 @@ export default function FiltersClient({ categories, allTags }) {
   // Stop the page behind the sheet from scrolling while it is open
   useEffect(() => {
     if (!moreOpen) return;
-    const before = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
     const onKey = (e) => e.key === "Escape" && setMoreOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = before;
+      root.style.overflow = before;
       window.removeEventListener("keydown", onKey);
     };
   }, [moreOpen]);

@@ -48,14 +48,16 @@ const CartSidebar = () => {
     return () => window.removeEventListener("keydown", handleEscape);
   }, [isCartOpen, closeCart]);
 
+  // Stop the page behind the open cart from scrolling. This is set on <html>: the page
+  // scrolls there (globals.css clips <html> sideways), and a scroll style on <body>
+  // would stop the phone top bar from staying at the top.
   useEffect(() => {
-    if (isCartOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
+    if (!isCartOpen) return;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "auto";
+      root.style.overflow = before;
     };
   }, [isCartOpen]);
 
