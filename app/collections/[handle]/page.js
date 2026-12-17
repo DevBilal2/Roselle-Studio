@@ -6,6 +6,7 @@ import {
   fetchShopifyCollections,
 } from "../../lib/shopify";
 import ProductGrid from "../../Components/productGrid";
+import { SHARE_IMAGE } from "../../lib/storeConfig";
 
 export async function generateStaticParams() {
   const collections = await fetchShopifyCollections(50);
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }) {
       description,
       images: collection.image
         ? [{ url: collection.image, width: 800, height: 800, alt: collection.title }]
-        : [],
+        : [SHARE_IMAGE],
     },
     twitter: {
       card: "summary_large_image",

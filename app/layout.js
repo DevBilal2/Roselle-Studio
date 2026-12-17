@@ -2,7 +2,7 @@ import { CartProvider } from "./context/CartContext";
 import dynamic from "next/dynamic";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { SITE_URL, DELIVERY_SUMMARY } from "./lib/storeConfig";
+import { SITE_URL, DELIVERY_SUMMARY, SHARE_IMAGE } from "./lib/storeConfig";
 import "./globals.css";
 import MobileTabBar from "./Components/Navbar/MobileTabBar";
 
@@ -81,7 +81,7 @@ export const metadata = {
     title: "Roselle Studio | Artificial Flowers & Decor in Lahore, Pakistan",
     description:
       "Shop artificial bouquets, bunches, decoration pieces & balloons. Wholesale flowers in Lahore & Pakistan.",
-    images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: "Roselle Studio - Artificial Flowers Lahore" }],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",

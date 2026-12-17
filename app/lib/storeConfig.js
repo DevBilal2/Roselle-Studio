@@ -9,6 +9,15 @@ export const SHOPIFY_API_VERSION = "2026-10";
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.rosellestudio.pk";
 
+/** The picture shown when a link is shared (WhatsApp, Facebook) and the page has none of its own.
+ *  A page that sets its own openGraph replaces the layout's, so it has to name this too. */
+export const SHARE_IMAGE = {
+  url: "/og-default.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Roselle Studio - Artificial Flowers Lahore",
+};
+
 /** Handle of the Shopify blog shown on the site.
  *  If it doesn't exist, the site falls back to the store's first blog. */
 export const BLOG_HANDLE = "news";

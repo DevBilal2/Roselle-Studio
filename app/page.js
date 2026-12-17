@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import HomeSection from "./Components/HomeSection/HomeSection";
 // import Contact from "./contact/Contact";
 import NavBarScrollEffect from "./Components/Navbar/NavBarScrollEffect";
-import { DELIVERY_CITIES_TEXT } from "./lib/storeConfig";
+import { DELIVERY_CITIES_TEXT, SHARE_IMAGE } from "./lib/storeConfig";
 // import CategoryNav from "./Components/CatogaryNav";
 
 // Loading skeleton for CompaniesSection
@@ -98,6 +98,7 @@ export const metadata = {
     description:
       "Shop artificial flower bouquets, bunches, home decor & balloons. Wholesale artificial flowers in Lahore & Pakistan.",
     url: "/",
+    images: [SHARE_IMAGE],
   },
 };
 
