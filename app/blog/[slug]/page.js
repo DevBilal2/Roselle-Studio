@@ -21,7 +21,7 @@ import {
   fetchShopifyBlogArticles,
   fetchShopifyProducts,
 } from "../../lib/shopify";
-import { BLOG_HANDLE, SITE_URL } from "../../lib/storeConfig"; // set the blog handle in storeConfig
+import { BLOG_HANDLE, SHARE_IMAGE, SITE_URL } from "../../lib/storeConfig"; // set the blog handle in storeConfig
 import {
   addHeadingIds,
   linkedCollectionHandles,
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }) {
       type: "article",
       images: imageUrl
         ? [{ url: imageUrl, width: 1200, height: 630, alt: post.title }]
-        : [],
+        : [SHARE_IMAGE],
     },
     twitter: {
       card: "summary_large_image",

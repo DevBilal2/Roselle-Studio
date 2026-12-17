@@ -2,7 +2,7 @@
 import ProductDetail from "../../Components/DetailPage/ProductDetail";
 import { fetchProductByHandle, fetchShopifyProducts } from "../../lib/shopify";
 import { notFound } from "next/navigation";
-import { DELIVERY_SUMMARY, isFlowerProduct } from "../../lib/storeConfig";
+import { DELIVERY_SUMMARY, SHARE_IMAGE, isFlowerProduct } from "../../lib/storeConfig";
 
 // Note: Cannot use runtime: 'edge' with generateStaticParams
 // Static generation provides better performance for product pages
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
     openGraph: {
       title: `${title} | Roselle Studio Lahore`,
       description: plainDesc,
-      images: imageUrl ? [{ url: imageUrl, width: 800, height: 800, alt: title }] : [],
+      images: imageUrl ? [{ url: imageUrl, width: 800, height: 800, alt: title }] : [SHARE_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
