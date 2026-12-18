@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Facebook, Instagram } from "lucide-react";
+import { SHOP_EMAIL, SOCIAL_LINKS } from "../../lib/storeConfig";
 
 const navLinkClass =
   "inline-flex min-h-10 items-center text-stone-600 touch-manipulation transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 rounded-sm py-2";
@@ -65,17 +66,17 @@ export const Footer = () => {
                 +92 331 8416181
               </a>
               <a
-                href="mailto:official@rosellestudio.pk"
+                href={`mailto:${SHOP_EMAIL}`}
                 className="min-h-10 break-all font-medium touch-manipulation hover:text-stone-900 inline-flex items-center"
               >
-                official@rosellestudio.pk
+                {SHOP_EMAIL}
               </a>
               <span className="min-h-10 font-medium inline-flex items-center">Lahore, Pakistan</span>
             </div>
 
             <div className="flex shrink-0 items-center justify-start gap-3 sm:justify-end">
               <a
-                href="https://facebook.com"
+                href={SOCIAL_LINKS.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -84,7 +85,7 @@ export const Footer = () => {
                 <Facebook size={20} strokeWidth={2} aria-hidden />
               </a>
               <a
-                href="https://www.instagram.com/rosellestudioofficial/"
+                href={SOCIAL_LINKS.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
