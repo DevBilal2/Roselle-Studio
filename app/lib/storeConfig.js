@@ -26,6 +26,22 @@ export const BLOG_HANDLE = "news";
  *  Used by the WhatsApp button, the phone tab bar and the product page. */
 export const WHATSAPP_NUMBER = "923318416181";
 
+/** The shop's email address, shown in the footer and given to search engines. */
+export const SHOP_EMAIL = "official@rosellestudio.pk";
+
+/** The shop's listing on Google Maps (its Google Business Profile). */
+export const GOOGLE_MAPS_URL = "https://maps.google.com/?cid=7869702096343719623";
+
+/** The shop's own pages on other sites. The footer shows Facebook and Instagram;
+ *  search engines get all of them, so they can tell these pages belong to the shop. */
+export const SOCIAL_LINKS = {
+  facebook: "https://www.facebook.com/RoselleStudio/",
+  instagram: "https://www.instagram.com/rosellestudio.pk/",
+  tiktok: "https://www.tiktok.com/@rosellestudioofficial",
+  pinterest: "https://www.pinterest.com/rosellestudioofficial/",
+  linkedin: "https://www.linkedin.com/company/ros%C3%A9lle-studio",
+};
+
 /** Collections shown as cards in the homepage "Featured Collections" section, in order. */
 export const HOME_COLLECTION_CARDS = [
   "bouquets",

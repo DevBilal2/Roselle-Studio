@@ -3,7 +3,16 @@ import { Suspense } from "react";
 import HomeSection from "./Components/HomeSection/HomeSection";
 // import Contact from "./contact/Contact";
 import NavBarScrollEffect from "./Components/Navbar/NavBarScrollEffect";
-import { DELIVERY_CITIES_TEXT, SHARE_IMAGE } from "./lib/storeConfig";
+import {
+  DELIVERY_AREAS,
+  DELIVERY_CITIES_TEXT,
+  GOOGLE_MAPS_URL,
+  SHARE_IMAGE,
+  SHOP_EMAIL,
+  SITE_URL,
+  SOCIAL_LINKS,
+  WHATSAPP_NUMBER,
+} from "./lib/storeConfig";
 // import CategoryNav from "./Components/CatogaryNav";
 
 // Loading skeleton for CompaniesSection
@@ -102,9 +111,40 @@ export const metadata = {
   },
 };
 
+// Who the shop is, for search engines: its name, contact details, where it
+// delivers, and its Google Maps listing and social pages, so Google can tell
+// that they and this website are the same shop.
+const shopJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "OnlineStore",
+  "@id": `${SITE_URL}/#shop`,
+  name: "Roselle Studio",
+  alternateName: "Rosélle Studio",
+  url: SITE_URL,
+  logo: `${SITE_URL}/image.png`,
+  image: `${SITE_URL}${SHARE_IMAGE.url}`,
+  description: `Artificial flower shop in Lahore: bouquets, flower bunches, flower boxes, gift sets and decor pieces. Delivery in ${DELIVERY_CITIES_TEXT}, and wholesale orders for businesses.`,
+  telephone: `+${WHATSAPP_NUMBER}`,
+  email: SHOP_EMAIL,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Lahore",
+    addressRegion: "Punjab",
+    addressCountry: "PK",
+  },
+  areaServed: DELIVERY_AREAS.map((area) => ({ "@type": "City", name: area.city })),
+  sameAs: [GOOGLE_MAPS_URL, ...Object.values(SOCIAL_LINKS)],
+};
+
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(shopJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* <NavBarScrollEffect /> */}
       {/* <CategoryNav /> */}
       <main>
