@@ -13,7 +13,7 @@ import {
 } from "../../lib/storeConfig";
 import { Flower2, ShoppingBag, ChevronRight } from "lucide-react";
 
-const MAX_ROWS = 4;
+const MAX_ROWS = 3;
 
 const Products = async () => {
   // Fetch collections from Shopify with timeout to prevent blocking
