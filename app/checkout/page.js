@@ -780,7 +780,7 @@ export default function CheckoutPage() {
                       </p>
                       {item.giftsInside && (
                         <p className="text-xs text-rose-700 break-words">
-                          Gifts inside: we'll contact you
+                          {"Gifts inside: we'll contact you"}
                           {item.giftNote ? ` ("${item.giftNote}")` : ""}
                         </p>
                       )}

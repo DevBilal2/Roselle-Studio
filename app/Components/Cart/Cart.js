@@ -160,7 +160,7 @@ const CartSidebar = () => {
                         )}
                         {item.giftsInside && (
                           <p className="mt-0.5 line-clamp-2 break-words text-xs text-rose-700">
-                            Gifts inside: we'll contact you
+                            {"Gifts inside: we'll contact you"}
                             {item.giftNote ? ` ("${item.giftNote}")` : ""}
                           </p>
                         )}
