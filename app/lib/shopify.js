@@ -144,7 +144,7 @@ export async function fetchShopifyProducts(
                   }
                 }
                 tags
-                totalInventory
+                availableForSale
               }
             }
           }
@@ -188,7 +188,7 @@ export async function fetchShopifyProducts(
                 }
               }
               tags
-              totalInventory
+              availableForSale
             }
           }
         }
@@ -248,7 +248,9 @@ export async function fetchShopifyProducts(
         price: edge.node.priceRange?.minVariantPrice?.amount || "0",
         currency: edge.node.priceRange?.minVariantPrice?.currencyCode || "PKR",
         tags: edge.node.tags || [],
-        inStock: edge.node.totalInventory > 0,
+        // Can it be bought now? A stock count reads 0 for items whose stock
+        // isn't tracked (made to order), and the website's key may not read it.
+        inStock: Boolean(edge.node.availableForSale),
         image: primaryImage,
         hoverImage,
         altText: edge.node.featuredImage?.altText || edge.node.title,
