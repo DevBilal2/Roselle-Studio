@@ -57,8 +57,8 @@ export default async function CollectionsSection() {
   if (collectionData.length === 0) return null;
 
   return (
-    <section className="bg-white py-8 md:py-16" aria-labelledby="shop-by-category">
-      <div className="container mx-auto px-4">
+    <section className="bg-white px-4 py-8 md:py-16" aria-labelledby="shop-by-category">
+      <div className="container mx-auto">
         <div className="mb-4 flex items-center justify-between gap-4 md:mb-8">
           <h2 id="shop-by-category" className="font-serif text-xl font-bold text-stone-900 sm:text-3xl md:text-4xl">
             Shop by category
