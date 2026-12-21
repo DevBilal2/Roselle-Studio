@@ -1,38 +1,43 @@
 import React from "react";
 import { fetchShopifyCollections } from "../../lib/shopify";
 import { HOME_COLLECTION_CARDS } from "../../lib/storeConfig";
-import Image from "next/image";
-import { ChevronRight, Flower2, Gift, Sparkles, PartyPopper, LayoutGrid } from "lucide-react";
+import {
+  Cake,
+  ChevronRight,
+  Flower2,
+  Gem,
+  Gift,
+  Heart,
+  LayoutGrid,
+  Moon,
+  Package,
+  PartyPopper,
+  Sparkles,
+} from "lucide-react";
 
-/** Up to four cards: the collections listed in HOME_COLLECTION_CARDS, in that
- *  order, that have products. Each gets the collection's own picture, or else
- *  a photo of one of its products, using a different photo per card while
- *  there are enough. */
+/** Up to four shortcuts: the collections listed in HOME_COLLECTION_CARDS, in
+ *  that order, that have products. */
 function pickCards(collections) {
   const list = Array.isArray(collections) ? collections : [];
-  const picked = HOME_COLLECTION_CARDS.map((handle) =>
+  return HOME_COLLECTION_CARDS.map((handle) =>
     list.find((c) => c.handle === handle)
   )
     .filter((c) => c && c.hasProducts)
     .slice(0, 4);
-  const used = new Set();
-  return picked.map((c) => {
-    let image = c.image ? { url: c.image, altText: c.altText || c.title } : null;
-    if (!image && c.productImages?.length) {
-      const fresh = c.productImages.find((img) => !used.has(img.url));
-      image = fresh || c.productImages[0];
-    }
-    if (image) used.add(image.url);
-    return { ...c, cardImage: image };
-  });
 }
 
-// Phones: one line icon per home collection, shown when the collection has no picture yet
-const PHONE_ICONS = {
+// One line icon per collection (the owner chose icons over product photos)
+const CATEGORY_ICONS = {
   bouquets: Flower2,
-  "flower-boxes": Gift,
+  "flower-boxes": Package,
+  "gift-sets": Gift,
   "vases-and-decor": Sparkles,
   balloons: PartyPopper,
+  birthday: Cake,
+  anniversary: Heart,
+  wedding: Gem,
+  "eid-and-ramadan": Moon,
+  congratulations: PartyPopper,
 };
 
 export default async function CollectionsSection() {
@@ -64,30 +69,19 @@ export default async function CollectionsSection() {
         <li className="shrink-0">
           <a href="/allproducts" className="group flex w-[4.5rem] flex-col items-center gap-1.5 touch-manipulation md:w-28 md:gap-3">
             <span className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-stone-900 text-white shadow-sm transition-transform duration-300 ease-out group-hover:-translate-y-1 md:h-28 md:w-28">
-              <LayoutGrid size={26} strokeWidth={1.6} aria-hidden="true" />
+              <LayoutGrid strokeWidth={1.5} aria-hidden="true" className="h-7 w-7 md:h-10 md:w-10" />
             </span>
             <span className="text-center text-xs font-medium leading-tight text-stone-800 md:text-sm">All</span>
           </a>
         </li>
         {collectionData.map((collection) => {
           const handle = collection.handle || collection.id.toString();
-          const Icon = PHONE_ICONS[handle] || Flower2;
+          const Icon = CATEGORY_ICONS[handle] || Flower2;
           return (
             <li key={collection.id} className="shrink-0">
               <a href={`/collections/${handle}`} className="group flex w-[4.5rem] flex-col items-center gap-1.5 touch-manipulation md:w-28 md:gap-3">
-                <span className="relative flex h-[4.5rem] w-[4.5rem] items-center justify-center overflow-hidden rounded-full bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100 transition-transform duration-300 ease-out group-hover:-translate-y-1 md:h-28 md:w-28">
-                  {collection.cardImage ? (
-                    <Image
-                      src={collection.cardImage.url}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      sizes="(min-width: 768px) 112px, 72px"
-                      quality={70}
-                    />
-                  ) : (
-                    <Icon size={28} strokeWidth={1.6} aria-hidden="true" />
-                  )}
+                <span className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100 transition duration-300 ease-out group-hover:-translate-y-1 group-hover:bg-emerald-100 md:h-28 md:w-28">
+                  <Icon strokeWidth={1.5} aria-hidden="true" className="h-7 w-7 md:h-10 md:w-10" />
                 </span>
                 <span className="line-clamp-2 text-center text-xs font-medium leading-tight text-stone-800 md:text-sm">
                   {collection.title}

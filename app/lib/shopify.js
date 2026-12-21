@@ -652,17 +652,10 @@ export async function fetchShopifyCollections(first = 10) {
               url
               altText
             }
-            products(first: 4) {
+            products(first: 1) {
               edges {
                 node {
-                  images(first: 2) {
-                    edges {
-                      node {
-                        url
-                        altText
-                      }
-                    }
-                  }
+                  id
                 }
               }
             }
@@ -702,18 +695,8 @@ export async function fetchShopifyCollections(first = 10) {
       description: edge.node.description,
       image: edge.node.image?.url || null,
       altText: edge.node.image?.altText || edge.node.title,
-      // Whether anything is on sale in it, and photos of its first products
-      // (used when the collection has no picture of its own)
+      // Whether anything is on sale in it
       hasProducts: (edge.node.products?.edges?.length || 0) > 0,
-      // Each product's first photo, then each product's second photo
-      productImages: [0, 1]
-        .flatMap((n) =>
-          (edge.node.products?.edges || []).map(
-            (p) => p.node.images?.edges?.[n]?.node
-          )
-        )
-        .filter((img) => img?.url)
-        .map((img) => ({ url: img.url, altText: img.altText || "" })),
     }));
     
     console.log("Shopify Collections Response:", collections);
