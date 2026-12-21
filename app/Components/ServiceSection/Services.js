@@ -6,7 +6,11 @@ import {
   fetchShopifyCollections,
   fetchShopifyProducts,
 } from "../../lib/shopify";
-import { HOME_PRODUCT_ROWS, orderCollections } from "../../lib/storeConfig";
+import {
+  HOME_HIDDEN_ROWS,
+  HOME_PRODUCT_ROWS,
+  orderCollections,
+} from "../../lib/storeConfig";
 import { Flower2, ShoppingBag, ChevronRight } from "lucide-react";
 
 const MAX_ROWS = 4;
@@ -22,7 +26,9 @@ const Products = async () => {
 
   // Featured collections first (order set in storeConfig), then the rest.
   // Only real Shopify products are shown; no placeholder data.
-  const candidates = orderCollections(shopifyCollections, HOME_PRODUCT_ROWS);
+  const candidates = orderCollections(shopifyCollections, HOME_PRODUCT_ROWS).filter(
+    (c) => !HOME_HIDDEN_ROWS.includes(c.handle)
+  );
   const collectionsWithProducts = [];
   for (const collection of candidates.slice(0, MAX_ROWS * 2)) {
     if (collectionsWithProducts.length >= MAX_ROWS) break;

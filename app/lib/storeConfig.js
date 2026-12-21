@@ -64,8 +64,10 @@ export const HOME_PRODUCT_ROWS = [
   "best-sellers",
   "new-arrivals",
   "bouquets",
-  "gift-sets",
 ];
+
+/** Collections never shown as a product row on the homepage. */
+export const HOME_HIDDEN_ROWS = ["gift-sets"];
 
 /**
  * Where the shop delivers, and what delivery costs there in PKR.
