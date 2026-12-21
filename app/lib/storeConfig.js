@@ -66,6 +66,21 @@ export const HOME_PRODUCT_ROWS = [
   "bouquets",
 ];
 
+/** Photos for the round "Shop by category" shortcuts, chosen by the owner
+ *  over product photos and icons. Free under the Unsplash License (no fee,
+ *  no credit needed); the page each came from is noted. A category without
+ *  a photo here shows a line icon. */
+export const CATEGORY_PHOTOS = {
+  // unsplash.com/photos/a-bouquet-of-flowers-next-to-an-open-gift-box-Ovh4V-gItg8
+  "gift-sets": "https://images.unsplash.com/photo-1759420319818-1a2c8684a584",
+  // unsplash.com/photos/bouquet-of-artificial-pink-roses-Ty1RvW2S5Rw
+  birthday: "https://images.unsplash.com/photo-1792270538068-d89cd795d241",
+  // unsplash.com/photos/vibrant-red-roses-with-a-soft-dark-background-6uSEa2kF_nI
+  anniversary: "https://images.unsplash.com/photo-1782760635857-3f86a5e912cc",
+  // unsplash.com/photos/iJY-h1wEMK4
+  wedding: "https://images.unsplash.com/photo-1484676681417-64a0ea3475fd",
+};
+
 /** Collections never shown as a product row on the homepage. */
 export const HOME_HIDDEN_ROWS = ["gift-sets", "birthday"];
 
