@@ -42,12 +42,20 @@ export const SOCIAL_LINKS = {
   linkedin: "https://www.linkedin.com/company/ros%C3%A9lle-studio",
 };
 
-/** Collections shown as cards in the homepage "Featured Collections" section, in order. */
+/** Collections shown as cards in the homepage "Featured Collections" section,
+ *  in order. Only collections with products are shown: the first four of this
+ *  list that have something on sale. */
 export const HOME_COLLECTION_CARDS = [
   "bouquets",
   "flower-boxes",
+  "gift-sets",
   "vases-and-decor",
   "balloons",
+  "birthday",
+  "anniversary",
+  "wedding",
+  "eid-and-ramadan",
+  "congratulations",
 ];
 
 /** Collections shown as product rows on the homepage, in order.

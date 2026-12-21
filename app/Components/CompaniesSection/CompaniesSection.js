@@ -1,8 +1,31 @@
 import React from "react";
 import { fetchShopifyCollections } from "../../lib/shopify";
-import { HOME_COLLECTION_CARDS, orderCollections } from "../../lib/storeConfig";
+import { HOME_COLLECTION_CARDS } from "../../lib/storeConfig";
 import Image from "next/image";
 import { ArrowRight, ChevronRight, Flower2, Gift, Sparkles, PartyPopper, LayoutGrid } from "lucide-react";
+
+/** Up to four cards: the collections listed in HOME_COLLECTION_CARDS, in that
+ *  order, that have products. Each gets the collection's own picture, or else
+ *  a photo of one of its products, using a different photo per card while
+ *  there are enough. */
+function pickCards(collections) {
+  const list = Array.isArray(collections) ? collections : [];
+  const picked = HOME_COLLECTION_CARDS.map((handle) =>
+    list.find((c) => c.handle === handle)
+  )
+    .filter((c) => c && c.hasProducts)
+    .slice(0, 4);
+  const used = new Set();
+  return picked.map((c) => {
+    let image = c.image ? { url: c.image, altText: c.altText || c.title } : null;
+    if (!image && c.productImages?.length) {
+      const fresh = c.productImages.find((img) => !used.has(img.url));
+      image = fresh || c.productImages[0];
+    }
+    if (image) used.add(image.url);
+    return { ...c, cardImage: image };
+  });
+}
 
 // Phones: one line icon per home collection, shown when the collection has no picture yet
 const PHONE_ICONS = {
@@ -21,11 +44,8 @@ export default async function CollectionsSection() {
     ),
   ]).catch(() => []); // Return empty array on timeout/error
 
-  // Show the four collections chosen in storeConfig (others fill in if missing)
-  const collectionData = orderCollections(
-    collections,
-    HOME_COLLECTION_CARDS
-  ).slice(0, 4);
+  const collectionData = pickCards(collections);
+  if (collectionData.length === 0) return null;
 
   return (
     <>
@@ -55,9 +75,9 @@ export default async function CollectionsSection() {
             <li key={collection.id} className="shrink-0">
               <a href={`/collections/${handle}`} className="flex w-[4.5rem] flex-col items-center gap-1.5 touch-manipulation">
                 <span className="relative flex h-[4.5rem] w-[4.5rem] items-center justify-center overflow-hidden rounded-full bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100">
-                  {collection.image ? (
+                  {collection.cardImage ? (
                     <Image
-                      src={collection.image}
+                      src={collection.cardImage.url}
                       alt=""
                       fill
                       className="object-cover"
@@ -91,8 +111,17 @@ export default async function CollectionsSection() {
           </p>
         </div>
 
-        {/* Collections grid: two side by side on phones, four in a row on wide screens */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8 max-w-7xl mx-auto">
+        {/* Collections grid: as many columns as there are cards, up to four */}
+        <div
+          className={`mx-auto grid gap-3 sm:gap-6 lg:gap-8 ${
+            {
+              1: "max-w-sm grid-cols-1",
+              2: "max-w-3xl grid-cols-2",
+              3: "max-w-5xl grid-cols-2 lg:grid-cols-3",
+              4: "max-w-7xl grid-cols-2 lg:grid-cols-4",
+            }[collectionData.length]
+          }`}
+        >
           {collectionData.map((collection) => {
             // Get the collection handle for the URL parameter
             const collectionHandle =
@@ -107,11 +136,11 @@ export default async function CollectionsSection() {
                 >
                   {/* Background Image/Color */}
                   <div className="absolute inset-0 bg-gradient-to-br from-emerald-900 to-emerald-700">
-                    {/* Collection Image */}
-                    {collection.image ? (
+                    {/* The collection's picture, or a photo of one of its products */}
+                    {collection.cardImage ? (
                       <Image
-                        src={collection.image}
-                        alt={collection.altText || collection.title}
+                        src={collection.cardImage.url}
+                        alt={collection.cardImage.altText || collection.title}
                         fill
                         className="object-cover"
                         sizes="(max-width: 1024px) 50vw, 25vw"
@@ -122,11 +151,9 @@ export default async function CollectionsSection() {
                         blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q=="
                       />
                     ) : (
-                      /* Fallback icon if no image */
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="text-5xl md:text-7xl opacity-60">
-                          {getCollectionIcon(collection.title)}
-                        </div>
+                      /* No photo yet: a plain line icon */
+                      <div className="absolute inset-0 flex items-center justify-center text-white/50">
+                        <Flower2 size={72} strokeWidth={1.2} aria-hidden="true" />
                       </div>
                     )}
                   </div>
@@ -179,18 +206,4 @@ export default async function CollectionsSection() {
     </section>
     </>
   );
-}
-
-// Helper function for icons
-function getCollectionIcon(title) {
-  const titleLower = title.toLowerCase();
-  if (titleLower.includes("Men")) return "💍";
-  if (titleLower.includes("women")) return "🌸";
-  if (titleLower.includes("attar")) return "💎";
-  if (titleLower.includes("aspire")) return "✨";
-  if (titleLower.includes("home")) return "🏠";
-  if (titleLower.includes("gift")) return "🎁";
-  if (titleLower.includes("anniversary")) return "❤️";
-  if (titleLower.includes("office")) return "💼";
-  return "🌺";
 }
