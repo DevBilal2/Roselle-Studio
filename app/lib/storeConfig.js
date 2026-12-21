@@ -70,6 +70,9 @@ export const HOME_PRODUCT_ROWS = [
  *  over product photos and icons. Free under the Unsplash License (no fee,
  *  no credit needed); the page each came from is noted. A category without
  *  a photo here shows a line icon. */
+/** Where to centre a photo in its circle, when the subject is off-centre. */
+export const CATEGORY_PHOTO_FOCUS = { wedding: "78% 55%" };
+
 export const CATEGORY_PHOTOS = {
   // unsplash.com/photos/a-bouquet-of-flowers-next-to-an-open-gift-box-Ovh4V-gItg8
   "gift-sets": "https://images.unsplash.com/photo-1759420319818-1a2c8684a584",

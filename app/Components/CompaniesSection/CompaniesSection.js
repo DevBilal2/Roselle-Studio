@@ -1,7 +1,11 @@
 import React from "react";
 import { fetchShopifyCollections } from "../../lib/shopify";
 import Image from "next/image";
-import { CATEGORY_PHOTOS, HOME_COLLECTION_CARDS } from "../../lib/storeConfig";
+import {
+  CATEGORY_PHOTO_FOCUS,
+  CATEGORY_PHOTOS,
+  HOME_COLLECTION_CARDS,
+} from "../../lib/storeConfig";
 import {
   Cake,
   ChevronRight,
@@ -89,6 +93,7 @@ export default async function CollectionsSection() {
                       alt=""
                       fill
                       className="object-cover"
+                      style={{ objectPosition: CATEGORY_PHOTO_FOCUS[handle] || "center" }}
                       sizes="(min-width: 768px) 112px, 72px"
                       quality={75}
                     />
