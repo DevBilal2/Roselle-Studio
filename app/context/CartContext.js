@@ -3,6 +3,23 @@ import React, { createContext, useContext, useState, useEffect, useMemo, useCall
 
 const CartContext = createContext();
 
+/** Last part of a Shopify id: gid://shopify/Product/123 -> "123". */
+function numericId(id) {
+  if (!id) return "";
+  const text = String(id);
+  return text.includes("/") ? text.split("/").pop() : text;
+}
+
+/** The key of one cart line: product, colour, size, and gifts inside or not. */
+function cartLineId(productId, color = "", size = "", giftsInside = false) {
+  return [numericId(productId), color || "", size || "", giftsInside ? "gifts" : ""].join("|");
+}
+
+/** A line's key. Carts saved before line keys existed get theirs worked out. */
+export function lineKey(item) {
+  return item.lineId || cartLineId(item.id, item.color, item.size, item.giftsInside);
+}
+
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -76,32 +93,39 @@ export function CartProvider({ children }) {
     return String(id); // Return as string for consistency
   };
 
-  const addToCart = useCallback((product, quantity = 1, color = "", size = "") => {
-    console.log("Adding to cart - Product ID:", product.id);
-
+  // gift: { inside: true, note: "..." } when the customer asked for gifts
+  // inside a gift basket; null otherwise. A basket with gifts and the same
+  // basket without are separate lines.
+  const addToCart = useCallback((product, quantity = 1, color = "", size = "", gift = null) => {
     // Extract the numeric ID for comparison
     const productId = extractShopifyId(product.id);
+    const giftsInside = Boolean(gift?.inside);
+    const giftNote = giftsInside ? String(gift?.note || "").trim() : "";
+    const lineId = cartLineId(productId, color, size, giftsInside);
 
     setCartItems((prevItems) => {
-      const existingItem = prevItems.find(
-        (item) =>
-          extractShopifyId(item.id) === productId &&
-          item.color === color &&
-          item.size === size
-      );
+      const existingItem = prevItems.find((item) => lineKey(item) === lineId);
 
       if (existingItem) {
-        return prevItems.map((item) =>
-          extractShopifyId(item.id) === productId &&
-          item.color === color &&
-          item.size === size
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
-        );
+        return prevItems.map((item) => {
+          if (lineKey(item) !== lineId) return item;
+          // Same basket with gifts added again: keep both notes
+          const notes = [item.giftNote, giftNote].filter(Boolean);
+          const joined = [...new Set(notes)].join(" / ");
+          return {
+            ...item,
+            lineId,
+            quantity: item.quantity + quantity,
+            ...(giftsInside ? { giftNote: joined } : {}),
+          };
+        });
       } else {
         return [
           ...prevItems,
           {
+            lineId,
+            giftsInside,
+            giftNote,
             // Store the ORIGINAL GraphQL ID
             id: product.id, // Keep original: "gid://shopify/Product/8696221532298"
             variantId: product.variantId || product.productData?.variantId || null,
@@ -121,18 +145,20 @@ export function CartProvider({ children }) {
     });
   }, []);
 
-  const removeFromCart = useCallback((itemId) => {
-    setCartItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
+  // Both take a line's key (lineKey(item)), so a basket with gifts and the
+  // same basket without can be changed one at a time.
+  const removeFromCart = useCallback((key) => {
+    setCartItems((prevItems) => prevItems.filter((item) => lineKey(item) !== key));
   }, []);
 
-  const updateQuantity = useCallback((itemId, newQuantity) => {
+  const updateQuantity = useCallback((key, newQuantity) => {
     if (newQuantity < 1) {
-      setCartItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
+      setCartItems((prevItems) => prevItems.filter((item) => lineKey(item) !== key));
       return;
     }
     setCartItems((prevItems) =>
       prevItems.map((item) =>
-        item.id === itemId ? { ...item, quantity: newQuantity } : item
+        lineKey(item) === key ? { ...item, quantity: newQuantity } : item
       )
     );
   }, []);

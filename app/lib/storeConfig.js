@@ -117,6 +117,20 @@ export function isFlowerProduct(productType) {
   return FLOWER_PRODUCT_TYPES.some((type) => type.toLowerCase() === wanted);
 }
 
+/** Product types that offer "Add gifts inside this basket" on their page.
+ *  The basket keeps its price; the shop contacts the customer about the
+ *  gifts and their extra cost before making it. */
+export const GIFT_PRODUCT_TYPES = ["Gift Set"];
+
+/** Longest note a customer can write about the gifts they want. */
+export const GIFT_NOTE_MAX = 300;
+
+/** True when a Shopify product type offers gifts inside. */
+export function offersGiftsInside(productType) {
+  const wanted = String(productType || "").trim().toLowerCase();
+  return GIFT_PRODUCT_TYPES.some((type) => type.toLowerCase() === wanted);
+}
+
 /** Put the collections named in `handles` first (in that order), followed by the rest. */
 export function orderCollections(collections, handles) {
   const list = Array.isArray(collections) ? collections : [];
