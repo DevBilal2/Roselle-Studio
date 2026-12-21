@@ -18,8 +18,8 @@ const ProductsGrid = ({ data }) => {
           const width = window.innerWidth;
           if (width < 640) setVisibleCount(2);
           else if (width < 768) setVisibleCount(2);
-          else if (width < 1024) setVisibleCount(2);
-          else setVisibleCount(3);
+          else if (width < 1024) setVisibleCount(3);
+          else setVisibleCount(4);
         });
       }, 150);
     };
@@ -38,13 +38,10 @@ const ProductsGrid = ({ data }) => {
 
   const visibleItems = expanded ? data : data.slice(0, visibleCount);
 
-  const gridColsClass = expanded
-    ? "grid-cols-2 lg:grid-cols-2 xl:grid-cols-3"
-    : visibleCount === 1
-      ? "grid-cols-1"
-      : visibleCount === 2
-        ? "grid-cols-2"
-        : "grid-cols-3";
+  // Same column width however many products a row has, so two products
+  // don't stretch to fill the row: 2 across on small tablets, 3 on tablets,
+  // 4 on computers.
+  const gridColsClass = "grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
 
   const handleViewDetails = (product) => {
     if (product.handle) {
