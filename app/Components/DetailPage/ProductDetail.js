@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/app/context/CartContext";
 import { formatProductPrice } from "@/app/lib/formatProductPrice";
-import { DELIVERY_SUMMARY, WHATSAPP_NUMBER } from "@/app/lib/storeConfig";
+import { DELIVERY_SUMMARY, GIFT_NOTE_MAX, WHATSAPP_NUMBER } from "@/app/lib/storeConfig";
 import {
   ShoppingBag,
   Heart,
@@ -20,6 +20,7 @@ import {
   ChevronUp,
   MessageCircle,
   Calendar,
+  Gift,
 } from "lucide-react";
 
 export default function ProductDetail({ product }) {
@@ -34,6 +35,9 @@ export default function ProductDetail({ product }) {
   const [addedToWishlist, setAddedToWishlist] = useState(false);
   const [activeTab, setActiveTab] = useState("description");
   const [mobileImage, setMobileImage] = useState(0);
+  // Gift baskets: "Add gifts inside this basket" and an optional note
+  const [giftsInside, setGiftsInside] = useState(false);
+  const [giftNote, setGiftNote] = useState("");
   const { addToCart } = useCart();
   const images = product.images || [product.image];
   const galleryImages = images.filter(Boolean).length > 0 ? images.filter(Boolean) : [null];
@@ -41,7 +45,11 @@ export default function ProductDetail({ product }) {
   const reviews = [];
 
   const handleAddToCart = () => {
-    addToCart(product, quantity);
+    const gift =
+      product.offersGifts && giftsInside
+        ? { inside: true, note: giftNote.trim().slice(0, GIFT_NOTE_MAX) }
+        : null;
+    addToCart(product, quantity, "", "", gift);
   };
 
   const handleWishlist = () => {
@@ -358,6 +366,61 @@ export default function ProductDetail({ product }) {
                     </button>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* Gift baskets: ask for gifts inside. The price stays the same;
+                the shop contacts the customer about the gifts and their cost. */}
+            {product.offersGifts && (
+              <div
+                className={`mb-6 rounded-2xl border-2 p-4 transition-colors ${
+                  giftsInside
+                    ? "border-rose-300 bg-rose-50/60"
+                    : "border-stone-200 bg-white"
+                }`}
+              >
+                <label className="flex cursor-pointer items-start gap-3 touch-manipulation">
+                  <input
+                    type="checkbox"
+                    checked={giftsInside}
+                    onChange={(e) => setGiftsInside(e.target.checked)}
+                    aria-describedby="gifts-inside-help"
+                    className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-stone-400 accent-rose-600"
+                  />
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2 text-base font-semibold text-stone-800">
+                      <Gift size={18} className="text-rose-600" aria-hidden="true" />
+                      Add gifts inside this basket
+                    </span>
+                    <span id="gifts-inside-help" className="mt-1 block text-sm text-stone-600">
+                      {giftsInside
+                        ? "We'll contact you to ask what you'd like inside and the extra cost, before we make it."
+                        : "Want gifts in it? Tick this and we'll contact you about what you'd like."}
+                    </span>
+                  </span>
+                </label>
+                {giftsInside && (
+                  <div className="mt-4 pl-8">
+                    <label
+                      htmlFor="gift-note"
+                      className="mb-1.5 block text-sm font-medium text-stone-700"
+                    >
+                      Anything you already have in mind?{" "}
+                      <span className="font-normal text-stone-500">(optional)</span>
+                    </label>
+                    <textarea
+                      id="gift-note"
+                      value={giftNote}
+                      onChange={(e) => setGiftNote(e.target.value.slice(0, GIFT_NOTE_MAX))}
+                      maxLength={GIFT_NOTE_MAX}
+                      rows={3}
+                      className="w-full resize-none rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-800 focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-200"
+                    />
+                    <p className="mt-1 text-right text-xs text-stone-500">
+                      {giftNote.length}/{GIFT_NOTE_MAX}
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 

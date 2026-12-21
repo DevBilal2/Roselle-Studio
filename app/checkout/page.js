@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useCart } from "../context/CartContext";
+import { useCart, lineKey } from "../context/CartContext";
 import Image from "next/image";
 import {
   CreditCard,
@@ -142,6 +142,8 @@ export default function CheckoutPage() {
           price: item.price,
           quantity: item.quantity,
           image: item.image,
+          giftsInside: Boolean(item.giftsInside),
+          giftNote: item.giftsInside ? item.giftNote || "" : "",
         })),
         payment: {
           method: formData.paymentMethod,
@@ -751,7 +753,7 @@ export default function CheckoutPage() {
               <div className="space-y-3 mb-6 max-h-64 overflow-y-auto pr-2">
                 {cartItems.map((item) => (
                   <div
-                    key={item.id}
+                    key={lineKey(item)}
                     className="flex items-start gap-3 p-3 bg-stone-50 rounded-lg border border-stone-100"
                   >
                     <div className="w-12 h-12 rounded-md bg-gradient-to-br from-amber-50 to-stone-100 overflow-hidden flex-shrink-0 border border-stone-200 relative">
@@ -776,6 +778,12 @@ export default function CheckoutPage() {
                       <p className="text-xs text-stone-600">
                         {item.quantity} × PKR {item.price.toFixed(2)}
                       </p>
+                      {item.giftsInside && (
+                        <p className="text-xs text-rose-700 break-words">
+                          Gifts inside: we'll contact you
+                          {item.giftNote ? ` ("${item.giftNote}")` : ""}
+                        </p>
+                      )}
                     </div>
                     <p className="font-bold text-stone-900 text-sm whitespace-nowrap">
                       PKR {(item.price * item.quantity).toFixed(2)}

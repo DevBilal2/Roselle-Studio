@@ -1,6 +1,11 @@
 // app/lib/shopify.js
 // Shopify Storefront and Admin API helpers.
-import { SHOPIFY_API_VERSION, BLOG_HANDLE, findDeliveryArea } from "./storeConfig";
+import {
+  SHOPIFY_API_VERSION,
+  BLOG_HANDLE,
+  GIFT_NOTE_MAX,
+  findDeliveryArea,
+} from "./storeConfig";
 
 // 1. Define these ONCE at the top of the file
 const SHOPIFY_STORE_DOMAIN = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
@@ -258,6 +263,23 @@ export async function fetchShopifyProducts(
     return [];
   }
 }
+/** Tag on orders where the customer asked for gifts inside a basket. */
+const CONFIRM_TAG = "Confirm with customer";
+
+/** The lines a basket's order line carries when the customer asked for
+ *  gifts inside: the shop contacts them about what and the extra cost. */
+function giftRequestProperties(item) {
+  if (!item?.giftsInside) return [];
+  const note = String(item.giftNote || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, GIFT_NOTE_MAX);
+  return [
+    { name: "Gifts inside", value: "Yes, contact the customer" },
+    ...(note ? [{ name: "Gift note", value: note }] : []),
+  ];
+}
+
 /** Extract numeric variant ID from Shopify GID (e.g. gid://shopify/ProductVariant/123 -> 123) */
 function variantGidToNumericId(gid) {
   if (!gid || typeof gid !== "string") return null;
@@ -283,10 +305,12 @@ export async function createOrder(orderData) {
     // Prepare line items: use variant_id when available (so orders show in Shopify), else custom line item
     const lineItems = orderData.items.map((item) => {
       const variantNumericId = item.variantId ? variantGidToNumericId(item.variantId) : null;
+      const giftProperties = giftRequestProperties(item);
       if (variantNumericId) {
         return {
           variant_id: variantNumericId,
           quantity: item.quantity,
+          ...(giftProperties.length ? { properties: giftProperties } : {}),
         };
       }
       return {
@@ -297,6 +321,7 @@ export async function createOrder(orderData) {
           { name: "product_id", value: String(item.id) },
           { name: "product_name", value: item.name },
           ...(item.image ? [{ name: "image_url", value: item.image }] : []),
+          ...giftProperties,
         ],
       };
     });
@@ -335,10 +360,15 @@ export async function createOrder(orderData) {
         financial_status: "pending",
         currency: "PKR",
         note: orderData.notes || "",
-        tags:
+        tags: [
           orderData.payment.method === "cod"
             ? "Cash on Delivery"
             : "Bank Transfer",
+          // A customer asked for gifts inside a basket: call them first
+          ...(orderData.items.some((item) => giftRequestProperties(item).length)
+            ? [CONFIRM_TAG]
+            : []),
+        ].join(", "),
         note_attributes: [
           {
             name: "payment_method",

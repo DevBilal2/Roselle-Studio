@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { useCart } from "../../context/CartContext";
+import { useCart, lineKey } from "../../context/CartContext";
 import {
   ShoppingBag,
   X,
@@ -121,7 +121,7 @@ const CartSidebar = () => {
             <div className="p-4 md:p-6 space-y-4 pb-24">
               {cartItems.map((item) => (
                 <div
-                  key={item.id}
+                  key={lineKey(item)}
                   className="flex gap-3 md:gap-4 p-3 md:p-4 bg-white rounded-xl border border-stone-200"
                 >
                   {/* Product Image */}
@@ -158,9 +158,15 @@ const CartSidebar = () => {
                             {item.size && `${item.size}`}
                           </p>
                         )}
+                        {item.giftsInside && (
+                          <p className="mt-0.5 line-clamp-2 break-words text-xs text-rose-700">
+                            Gifts inside: we'll contact you
+                            {item.giftNote ? ` ("${item.giftNote}")` : ""}
+                          </p>
+                        )}
                       </div>
                       <button
-                        onClick={() => removeFromCart(item.id)}
+                        onClick={() => removeFromCart(lineKey(item))}
                         aria-label={`Remove ${item.name} from cart`}
                         className="p-1 hover:bg-stone-50 rounded transition-colors flex-shrink-0"
                       >
@@ -173,7 +179,7 @@ const CartSidebar = () => {
                       <div className="flex items-center border border-stone-300 rounded-full">
                         <button
                           onClick={() =>
-                            updateQuantity(item.id, item.quantity - 1)
+                            updateQuantity(lineKey(item), item.quantity - 1)
                           }
                           aria-label={`Decrease quantity of ${item.name}`}
                           className="p-1 md:p-1.5 text-stone-600 hover:text-stone-800"
@@ -185,7 +191,7 @@ const CartSidebar = () => {
                         </span>
                         <button
                           onClick={() =>
-                            updateQuantity(item.id, item.quantity + 1)
+                            updateQuantity(lineKey(item), item.quantity + 1)
                           }
                           aria-label={`Increase quantity of ${item.name}`}
                           className="p-1 md:p-1.5 text-stone-600 hover:text-stone-800"

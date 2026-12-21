@@ -2,7 +2,12 @@
 import ProductDetail from "../../Components/DetailPage/ProductDetail";
 import { fetchProductByHandle, fetchShopifyProducts } from "../../lib/shopify";
 import { notFound } from "next/navigation";
-import { DELIVERY_SUMMARY, SHARE_IMAGE, isFlowerProduct } from "../../lib/storeConfig";
+import {
+  DELIVERY_SUMMARY,
+  SHARE_IMAGE,
+  isFlowerProduct,
+  offersGiftsInside,
+} from "../../lib/storeConfig";
 
 // Note: Cannot use runtime: 'edge' with generateStaticParams
 // Static generation provides better performance for product pages
@@ -76,6 +81,8 @@ export default async function ProductPage({ params }) {
     shipping: DELIVERY_SUMMARY,
     // Care instructions are written for artificial flowers only
     isFlower: isFlowerProduct(product.productType),
+    // Gift baskets: the customer can ask for gifts inside
+    offersGifts: offersGiftsInside(product.productType),
     inStock: product.variants?.edges[0]?.node?.availableForSale || false,
   };
 
