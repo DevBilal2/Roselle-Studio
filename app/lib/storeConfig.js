@@ -42,12 +42,20 @@ export const SOCIAL_LINKS = {
   linkedin: "https://www.linkedin.com/company/ros%C3%A9lle-studio",
 };
 
-/** Collections shown as cards in the homepage "Featured Collections" section, in order. */
+/** Collections shown as cards in the homepage "Featured Collections" section,
+ *  in order. Only collections with products are shown: the first four of this
+ *  list that have something on sale. */
 export const HOME_COLLECTION_CARDS = [
   "bouquets",
   "flower-boxes",
+  "gift-sets",
   "vases-and-decor",
   "balloons",
+  "birthday",
+  "anniversary",
+  "wedding",
+  "eid-and-ramadan",
+  "congratulations",
 ];
 
 /** Collections shown as product rows on the homepage, in order.
@@ -56,8 +64,28 @@ export const HOME_PRODUCT_ROWS = [
   "best-sellers",
   "new-arrivals",
   "bouquets",
-  "gift-sets",
 ];
+
+/** Photos for the round "Shop by category" shortcuts, chosen by the owner
+ *  over product photos and icons. Free under the Unsplash License (no fee,
+ *  no credit needed); the page each came from is noted. A category without
+ *  a photo here shows a line icon. */
+/** Where to centre a photo in its circle, when the subject is off-centre. */
+export const CATEGORY_PHOTO_FOCUS = { wedding: "78% 55%", birthday: "60% 70%" };
+
+export const CATEGORY_PHOTOS = {
+  // unsplash.com/photos/brown-gift-box-with-pink-ribbon-f94JPVrDbnY
+  "gift-sets": "https://images.unsplash.com/photo-1513201099705-a9746e1e201f",
+  // unsplash.com/photos/chocolate-cake-topped-with-roses-and-doughnuts-PH9ucxgjb-Y
+  birthday: "https://images.unsplash.com/photo-1560173045-beaf11c65dce",
+  // unsplash.com/photos/vibrant-red-roses-with-a-soft-dark-background-6uSEa2kF_nI
+  anniversary: "https://images.unsplash.com/photo-1782760635857-3f86a5e912cc",
+  // unsplash.com/photos/iJY-h1wEMK4
+  wedding: "https://images.unsplash.com/photo-1484676681417-64a0ea3475fd",
+};
+
+/** Collections never shown as a product row on the homepage. */
+export const HOME_HIDDEN_ROWS = ["gift-sets", "birthday"];
 
 /**
  * Where the shop delivers, and what delivery costs there in PKR.

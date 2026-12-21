@@ -18,8 +18,8 @@ const ProductsGrid = ({ data }) => {
           const width = window.innerWidth;
           if (width < 640) setVisibleCount(2);
           else if (width < 768) setVisibleCount(2);
-          else if (width < 1024) setVisibleCount(2);
-          else setVisibleCount(3);
+          else if (width < 1024) setVisibleCount(3);
+          else setVisibleCount(4);
         });
       }, 150);
     };
@@ -38,13 +38,6 @@ const ProductsGrid = ({ data }) => {
 
   const visibleItems = expanded ? data : data.slice(0, visibleCount);
 
-  const gridColsClass = expanded
-    ? "grid-cols-2 lg:grid-cols-2 xl:grid-cols-3"
-    : visibleCount === 1
-      ? "grid-cols-1"
-      : visibleCount === 2
-        ? "grid-cols-2"
-        : "grid-cols-3";
 
   const handleViewDetails = (product) => {
     if (product.handle) {
@@ -82,9 +75,28 @@ const ProductsGrid = ({ data }) => {
         {data.map((item) => card(item, "w-[42%] shrink-0 snap-start"))}
       </div>
 
-      {/* Bigger screens: the grid */}
-      <div className={`hidden sm:grid min-w-0 gap-x-3 gap-y-6 sm:gap-10 ${gridColsClass}`}>
-        {visibleItems.map((item) => card(item, "w-full"))}
+      {/* Bigger screens. Few products are shown larger and centred (2 or 3
+          across in a narrower block); 4 or more fill the row, 4 across on
+          computers, 3 on tablets, 2 on small tablets. */}
+      <div
+        className={`mx-auto hidden min-w-0 flex-wrap justify-center gap-10 sm:flex ${
+          visibleItems.length <= 2
+            ? "max-w-3xl"
+            : visibleItems.length === 3
+              ? "max-w-5xl"
+              : ""
+        }`}
+      >
+        {visibleItems.map((item) =>
+          card(
+            item,
+            visibleItems.length <= 2
+              ? "w-[calc(50%-1.25rem)]"
+              : visibleItems.length === 3
+                ? "w-[calc(50%-1.25rem)] md:w-[calc(33.333%-1.667rem)]"
+                : "w-[calc(50%-1.25rem)] md:w-[calc(33.333%-1.667rem)] lg:w-[calc(25%-1.875rem)]"
+          )
+        )}
       </div>
 
       {data.length > visibleCount && (
