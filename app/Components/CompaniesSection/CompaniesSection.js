@@ -13,7 +13,6 @@ import {
   Gem,
   Gift,
   Heart,
-  LayoutGrid,
   Moon,
   Package,
   PartyPopper,
@@ -58,59 +57,54 @@ export default async function CollectionsSection() {
   if (collectionData.length === 0) return null;
 
   return (
-    <>
-    {/* "Shop by category" as round shortcuts: a row you swipe sideways on
-        phones, centred on bigger screens */}
-    <section className="bg-white pt-6 pb-2 md:pt-14 md:pb-6" aria-labelledby="shop-by-category">
-      <div className="mx-auto mb-3 flex max-w-5xl items-center justify-between px-4 md:mb-8">
-        <h2 id="shop-by-category" className="text-lg font-bold text-stone-900 md:font-serif md:text-3xl">
-          Shop by category
-        </h2>
-        <a href="/allproducts" className="inline-flex min-h-10 items-center gap-0.5 text-sm font-medium text-emerald-800">
-          See all <ChevronRight size={16} aria-hidden="true" />
-        </a>
-      </div>
-      <ul className="flex gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center md:gap-10 md:overflow-visible">
-        <li className="shrink-0">
-          <a href="/allproducts" className="group flex w-[4.5rem] flex-col items-center gap-1.5 touch-manipulation md:w-28 md:gap-3">
-            <span className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-stone-900 text-white shadow-sm transition-transform duration-300 ease-out group-hover:-translate-y-1 md:h-28 md:w-28">
-              <LayoutGrid strokeWidth={1.5} aria-hidden="true" className="h-7 w-7 md:h-10 md:w-10" />
-            </span>
-            <span className="text-center text-xs font-medium leading-tight text-stone-800 md:text-sm">All</span>
+    <section className="bg-white px-4 py-8 md:py-16" aria-labelledby="shop-by-category">
+      <div className="container mx-auto">
+        <div className="mb-4 flex items-center justify-between gap-4 md:mb-8">
+          <h2 id="shop-by-category" className="font-serif text-xl font-bold text-stone-900 sm:text-3xl md:text-4xl">
+            Shop by category
+          </h2>
+          <a href="/allproducts" className="group inline-flex min-h-10 shrink-0 items-center gap-1 text-sm font-medium text-emerald-800 sm:text-base">
+            See all <ChevronRight size={18} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
           </a>
-        </li>
-        {collectionData.map((collection) => {
-          const handle = collection.handle || collection.id.toString();
-          const Icon = CATEGORY_ICONS[handle] || Flower2;
-          const photo = CATEGORY_PHOTOS[handle];
-          return (
-            <li key={collection.id} className="shrink-0">
-              <a href={`/collections/${handle}`} className="group flex w-[4.5rem] flex-col items-center gap-1.5 touch-manipulation md:w-28 md:gap-3">
-                <span className="relative flex h-[4.5rem] w-[4.5rem] items-center justify-center overflow-hidden rounded-full bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100 transition duration-300 ease-out group-hover:-translate-y-1 md:h-28 md:w-28">
-                  {photo ? (
-                    <Image
-                      src={photo}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      style={{ objectPosition: CATEGORY_PHOTO_FOCUS[handle] || "center" }}
-                      sizes="(min-width: 768px) 112px, 72px"
-                      quality={75}
-                    />
-                  ) : (
-                    <Icon strokeWidth={1.5} aria-hidden="true" className="h-7 w-7 md:h-10 md:w-10" />
-                  )}
-                </span>
-                <span className="line-clamp-2 text-center text-xs font-medium leading-tight text-stone-800 md:text-sm">
-                  {collection.title}
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+        </div>
+        {/* Photo cards, left-aligned under the heading: 2 across on phones,
+            4 across on bigger screens */}
+        <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4 md:gap-6">
+          {collectionData.map((collection) => {
+            const handle = collection.handle || collection.id.toString();
+            const Icon = CATEGORY_ICONS[handle] || Flower2;
+            const photo = CATEGORY_PHOTOS[handle];
+            return (
+              <li key={collection.id}>
+                <a
+                  href={`/collections/${handle}`}
+                  className="group block touch-manipulation rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
+                >
+                  <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-stone-100 text-emerald-800 md:aspect-[4/5]">
+                    {photo ? (
+                      <Image
+                        src={photo}
+                        alt=""
+                        fill
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        style={{ objectPosition: CATEGORY_PHOTO_FOCUS[handle] || "center" }}
+                        sizes="(min-width: 1280px) 300px, (min-width: 768px) 25vw, 50vw"
+                        quality={75}
+                      />
+                    ) : (
+                      <Icon strokeWidth={1.5} aria-hidden="true" className="h-10 w-10" />
+                    )}
+                  </span>
+                  <span className="mt-2 flex items-center gap-1 text-sm font-medium text-stone-900 sm:mt-3 sm:text-base">
+                    {collection.title}
+                    <ChevronRight size={16} aria-hidden="true" className="text-stone-400 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
-
-    </>
   );
 }

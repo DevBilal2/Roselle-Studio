@@ -71,7 +71,7 @@ export const HOME_PRODUCT_ROWS = [
  *  no credit needed); the page each came from is noted. A category without
  *  a photo here shows a line icon. */
 /** Where to centre a photo in its circle, when the subject is off-centre. */
-export const CATEGORY_PHOTO_FOCUS = { wedding: "78% 55%", birthday: "60% 70%" };
+export const CATEGORY_PHOTO_FOCUS = { birthday: "60% 70%" };
 
 export const CATEGORY_PHOTOS = {
   // unsplash.com/photos/brown-gift-box-with-pink-ribbon-f94JPVrDbnY
@@ -80,8 +80,8 @@ export const CATEGORY_PHOTOS = {
   birthday: "https://images.unsplash.com/photo-1560173045-beaf11c65dce",
   // unsplash.com/photos/vibrant-red-roses-with-a-soft-dark-background-6uSEa2kF_nI
   anniversary: "https://images.unsplash.com/photo-1782760635857-3f86a5e912cc",
-  // unsplash.com/photos/iJY-h1wEMK4
-  wedding: "https://images.unsplash.com/photo-1484676681417-64a0ea3475fd",
+  // unsplash.com/photos/white-rose-in-close-up-photography-TKjCUpweWTo
+  wedding: "https://images.unsplash.com/photo-1608340097690-31a9135be968",
 };
 
 /** Collections never shown as a product row on the homepage. */

@@ -57,7 +57,7 @@ const ProductsGrid = ({ data }) => {
       <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-stone-50 sm:rounded-none">
         <ProductCardImage item={item} />
       </div>
-      <div className="mt-2 sm:mt-4 flex flex-col items-start gap-0.5 sm:items-center sm:gap-1 px-0.5 text-left sm:px-1 sm:text-center">
+      <div className="mt-2 sm:mt-4 flex flex-col items-start gap-0.5 sm:gap-1 px-0.5 text-left">
         <h3 className="font-serif text-sm font-semibold leading-snug text-stone-900 line-clamp-2 sm:text-[1.05rem]">
           {item.Heading || item.title}
         </h3>
@@ -75,28 +75,15 @@ const ProductsGrid = ({ data }) => {
         {data.map((item) => card(item, "w-[42%] shrink-0 snap-start"))}
       </div>
 
-      {/* Bigger screens. Few products are shown larger and centred (2 or 3
-          across in a narrower block); 4 or more fill the row, 4 across on
-          computers, 3 on tablets, 2 on small tablets. */}
+      {/* Bigger screens: a left-aligned grid. Cards keep one size, 3 across
+          when the row has 3 or fewer products, 4 across on computers when it
+          has 4 or more. */}
       <div
-        className={`mx-auto hidden min-w-0 flex-wrap justify-center gap-10 sm:flex ${
-          visibleItems.length <= 2
-            ? "max-w-3xl"
-            : visibleItems.length === 3
-              ? "max-w-5xl"
-              : ""
+        className={`hidden gap-6 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:gap-8 ${
+          visibleItems.length >= 4 ? "lg:grid-cols-4" : ""
         }`}
       >
-        {visibleItems.map((item) =>
-          card(
-            item,
-            visibleItems.length <= 2
-              ? "w-[calc(50%-1.25rem)]"
-              : visibleItems.length === 3
-                ? "w-[calc(50%-1.25rem)] md:w-[calc(33.333%-1.667rem)]"
-                : "w-[calc(50%-1.25rem)] md:w-[calc(33.333%-1.667rem)] lg:w-[calc(25%-1.875rem)]"
-          )
-        )}
+        {visibleItems.map((item) => card(item))}
       </div>
 
       {data.length > visibleCount && (
