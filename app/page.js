@@ -1,6 +1,7 @@
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import HomeSection from "./Components/HomeSection/HomeSection";
+import CustomOrderBand from "./Components/CustomOrderBand";
 // import Contact from "./contact/Contact";
 import NavBarScrollEffect from "./Components/Navbar/NavBarScrollEffect";
 import {
@@ -141,6 +142,7 @@ export default function Home() {
           <CompaniesSection />
         </Suspense>
         <Services />
+        <CustomOrderBand />
         <CompactBlogSection />
         {/* <Contact /> */}
         <Testimonials />

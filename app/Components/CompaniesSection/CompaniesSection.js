@@ -49,23 +49,24 @@ export default async function CollectionsSection() {
 
   return (
     <>
-    {/* Phones: "Shop by category" as a row of round shortcuts you swipe sideways */}
-    <section className="bg-white pt-6 pb-2 md:hidden" aria-labelledby="shop-by-category">
-      <div className="mb-3 flex items-center justify-between px-4">
-        <h2 id="shop-by-category" className="text-lg font-bold text-stone-900">
+    {/* "Shop by category" as round shortcuts: a row you swipe sideways on
+        phones, centred on bigger screens */}
+    <section className="bg-white pt-6 pb-2 md:pt-14 md:pb-6" aria-labelledby="shop-by-category">
+      <div className="mx-auto mb-3 flex max-w-5xl items-center justify-between px-4 md:mb-8">
+        <h2 id="shop-by-category" className="text-lg font-bold text-stone-900 md:font-serif md:text-3xl">
           Shop by category
         </h2>
         <a href="/allproducts" className="inline-flex min-h-10 items-center gap-0.5 text-sm font-medium text-emerald-800">
           See all <ChevronRight size={16} aria-hidden="true" />
         </a>
       </div>
-      <ul className="flex gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul className="flex gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center md:gap-10 md:overflow-visible">
         <li className="shrink-0">
-          <a href="/allproducts" className="flex w-[4.5rem] flex-col items-center gap-1.5 touch-manipulation">
-            <span className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-stone-900 text-white shadow-sm">
+          <a href="/allproducts" className="group flex w-[4.5rem] flex-col items-center gap-1.5 touch-manipulation md:w-28 md:gap-3">
+            <span className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-stone-900 text-white shadow-sm transition-transform duration-300 ease-out group-hover:-translate-y-1 md:h-28 md:w-28">
               <LayoutGrid size={26} strokeWidth={1.6} aria-hidden="true" />
             </span>
-            <span className="text-center text-xs font-medium leading-tight text-stone-800">All</span>
+            <span className="text-center text-xs font-medium leading-tight text-stone-800 md:text-sm">All</span>
           </a>
         </li>
         {collectionData.map((collection) => {
@@ -73,22 +74,22 @@ export default async function CollectionsSection() {
           const Icon = PHONE_ICONS[handle] || Flower2;
           return (
             <li key={collection.id} className="shrink-0">
-              <a href={`/collections/${handle}`} className="flex w-[4.5rem] flex-col items-center gap-1.5 touch-manipulation">
-                <span className="relative flex h-[4.5rem] w-[4.5rem] items-center justify-center overflow-hidden rounded-full bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100">
+              <a href={`/collections/${handle}`} className="group flex w-[4.5rem] flex-col items-center gap-1.5 touch-manipulation md:w-28 md:gap-3">
+                <span className="relative flex h-[4.5rem] w-[4.5rem] items-center justify-center overflow-hidden rounded-full bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100 transition-transform duration-300 ease-out group-hover:-translate-y-1 md:h-28 md:w-28">
                   {collection.cardImage ? (
                     <Image
                       src={collection.cardImage.url}
                       alt=""
                       fill
                       className="object-cover"
-                      sizes="72px"
+                      sizes="(min-width: 768px) 112px, 72px"
                       quality={70}
                     />
                   ) : (
                     <Icon size={28} strokeWidth={1.6} aria-hidden="true" />
                   )}
                 </span>
-                <span className="line-clamp-2 text-center text-xs font-medium leading-tight text-stone-800">
+                <span className="line-clamp-2 text-center text-xs font-medium leading-tight text-stone-800 md:text-sm">
                   {collection.title}
                 </span>
               </a>

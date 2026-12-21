@@ -75,14 +75,26 @@ const ProductsGrid = ({ data }) => {
         {data.map((item) => card(item, "w-[42%] shrink-0 snap-start"))}
       </div>
 
-      {/* Bigger screens: 2 across on small tablets, 3 on tablets, 4 on computers.
-          Each card keeps that width however many products there are, and a
-          row with fewer is centred, so it never leaves an empty half. */}
-      <div className="hidden min-w-0 flex-wrap justify-center gap-10 sm:flex">
+      {/* Bigger screens. Few products are shown larger and centred (2 or 3
+          across in a narrower block); 4 or more fill the row, 4 across on
+          computers, 3 on tablets, 2 on small tablets. */}
+      <div
+        className={`mx-auto hidden min-w-0 flex-wrap justify-center gap-10 sm:flex ${
+          visibleItems.length <= 2
+            ? "max-w-3xl"
+            : visibleItems.length === 3
+              ? "max-w-5xl"
+              : ""
+        }`}
+      >
         {visibleItems.map((item) =>
           card(
             item,
-            "w-[calc(50%-1.25rem)] md:w-[calc(33.333%-1.667rem)] lg:w-[calc(25%-1.875rem)]"
+            visibleItems.length <= 2
+              ? "w-[calc(50%-1.25rem)]"
+              : visibleItems.length === 3
+                ? "w-[calc(50%-1.25rem)] md:w-[calc(33.333%-1.667rem)]"
+                : "w-[calc(50%-1.25rem)] md:w-[calc(33.333%-1.667rem)] lg:w-[calc(25%-1.875rem)]"
           )
         )}
       </div>

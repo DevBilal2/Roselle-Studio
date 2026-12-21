@@ -11,7 +11,7 @@ import {
   HOME_PRODUCT_ROWS,
   orderCollections,
 } from "../../lib/storeConfig";
-import { Flower2, ShoppingBag, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 const MAX_ROWS = 3;
 
@@ -57,15 +57,10 @@ const Products = async () => {
       className="scroll-mt-16 py-6 md:py-20 bg-white md:bg-gradient-to-b md:from-stone-50 md:to-white px-4"
     >
       <div className="container mx-auto">
-        {/* Section Header */}
+        {/* Section Header: only when there is more than one row; a single row
+            has its own heading */}
+        {collectionsWithProducts.length > 1 && (
         <div className="text-left md:text-center mb-6 md:mb-16 max-w-3xl md:mx-auto">
-          <div className="hidden md:inline-flex items-center gap-3 px-6 py-3 bg-white/80 backdrop-blur-sm rounded-full border border-stone-200 shadow-sm mb-6">
-            <Flower2 size={20} className="text-amber-600" />
-            <span className="text-sm font-medium text-stone-700">
-              Featured Collections
-            </span>
-          </div>
-
           <SlideInAnimation
             delay={400}
             className="text-xl sm:text-4xl md:text-5xl font-serif font-bold text-stone-900 md:mb-6"
@@ -76,13 +71,22 @@ const Products = async () => {
             Discover beautiful floral arrangements from our curated collections
           </SlideInAnimation>
         </div>
+        )}
 
         {/* Collections with Products */}
         <div className="space-y-8 md:space-y-20">
           {collectionsWithProducts.map((collection, collectionIndex) => (
             <div key={collection.id} className="space-y-3 md:space-y-8">
-              {/* Collection Header: name on the left, "See all" on the right, one line on phones too */}
-              <div className="flex flex-row items-center justify-between gap-4">
+              {/* Collection Header: name on the left, "See all" on the right, one line on phones too.
+                  On bigger screens a row of fewer than 4 products is centred, so its
+                  heading is centred above it too. */}
+              <div
+                className={`flex flex-row items-center justify-between gap-4 ${
+                  collection.products.length < 4
+                    ? "sm:flex-col sm:justify-center sm:gap-1 sm:text-center"
+                    : ""
+                }`}
+              >
                 <div className="min-w-0">
                   <h2 className="truncate text-lg sm:text-3xl md:text-4xl font-serif font-bold text-stone-900 md:mb-2">
                     {collection.title}
@@ -120,25 +124,6 @@ const Products = async () => {
           ))}
         </div>
 
-        {/* View All Collections Button */}
-        <div className="hidden md:block mt-20 pt-8 border-t border-stone-200">
-          <div className="text-center">
-            <div className="inline-flex flex-col items-center gap-6">
-              <p className="text-stone-600 text-lg">Ready to explore more?</p>
-              <a
-                href="/allproducts"
-                className="group inline-flex items-center gap-4 px-10 py-4 bg-gradient-to-r from-stone-800 to-stone-900 text-white rounded-xl hover:from-stone-900 hover:to-stone-950 transition-all duration-300 shadow-xl hover:shadow-2xl font-semibold text-lg"
-              >
-                <ShoppingBag size={24} />
-                <span>View All Products</span>
-                <ChevronRight
-                  size={24}
-                  className="group-hover:translate-x-2 transition-transform"
-                />
-              </a>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
