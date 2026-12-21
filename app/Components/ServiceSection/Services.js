@@ -60,7 +60,7 @@ const Products = async () => {
         {/* Section Header: only when there is more than one row; a single row
             has its own heading */}
         {collectionsWithProducts.length > 1 && (
-        <div className="text-left md:text-center mb-6 md:mb-16 max-w-3xl md:mx-auto">
+        <div className="text-left mb-6 md:mb-12 max-w-3xl">
           <SlideInAnimation
             delay={400}
             className="text-xl sm:text-4xl md:text-5xl font-serif font-bold text-stone-900 md:mb-6"
@@ -77,16 +77,8 @@ const Products = async () => {
         <div className="space-y-8 md:space-y-20">
           {collectionsWithProducts.map((collection, collectionIndex) => (
             <div key={collection.id} className="space-y-3 md:space-y-8">
-              {/* Collection Header: name on the left, "See all" on the right, one line on phones too.
-                  On bigger screens a row of fewer than 4 products is centred, so its
-                  heading is centred above it too. */}
-              <div
-                className={`flex flex-row items-center justify-between gap-4 ${
-                  collection.products.length < 4
-                    ? "sm:flex-col sm:justify-center sm:gap-1 sm:text-center"
-                    : ""
-                }`}
-              >
+              {/* Collection Header: name on the left, "See all" on the right */}
+              <div className="flex flex-row items-center justify-between gap-4">
                 <div className="min-w-0">
                   <h2 className="truncate text-lg sm:text-3xl md:text-4xl font-serif font-bold text-stone-900 md:mb-2">
                     {collection.title}
