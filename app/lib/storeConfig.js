@@ -71,17 +71,18 @@ export const HOME_PRODUCT_ROWS = [
  *  no credit needed); the page each came from is noted. A category without
  *  a photo here shows a line icon. */
 /** Where to centre a photo in its circle, when the subject is off-centre. */
-export const CATEGORY_PHOTO_FOCUS = { wedding: "78% 55%", birthday: "60% 70%" };
+export const CATEGORY_PHOTO_FOCUS = {};
 
 export const CATEGORY_PHOTOS = {
-  // unsplash.com/photos/brown-gift-box-with-pink-ribbon-f94JPVrDbnY
-  "gift-sets": "https://images.unsplash.com/photo-1513201099705-a9746e1e201f",
-  // unsplash.com/photos/chocolate-cake-topped-with-roses-and-doughnuts-PH9ucxgjb-Y
-  birthday: "https://images.unsplash.com/photo-1560173045-beaf11c65dce",
-  // unsplash.com/photos/vibrant-red-roses-with-a-soft-dark-background-6uSEa2kF_nI
-  anniversary: "https://images.unsplash.com/photo-1782760635857-3f86a5e912cc",
-  // unsplash.com/photos/iJY-h1wEMK4
-  wedding: "https://images.unsplash.com/photo-1484676681417-64a0ea3475fd",
+  // One set: soft daylight, light backgrounds, blush and cream flowers
+  // unsplash.com/photos/a-bouquet-of-flowers-next-to-an-open-gift-box-Ovh4V-gItg8
+  "gift-sets": "https://images.unsplash.com/photo-1759420319818-1a2c8684a584",
+  // unsplash.com/photos/a-vibrant-bouquet-of-colorful-flowers-against-a-white-background-wxXLoKVkgWY
+  birthday: "https://images.unsplash.com/photo-1782647862359-9feecdd97933",
+  // unsplash.com/photos/a-bouquet-of-pink-roses-and-babys-breath-mcPnQ7wn1KI
+  anniversary: "https://images.unsplash.com/photo-1695309669006-990749c32224",
+  // unsplash.com/photos/white-rose-in-close-up-photography-TKjCUpweWTo
+  wedding: "https://images.unsplash.com/photo-1608340097690-31a9135be968",
 };
 
 /** Collections never shown as a product row on the homepage. */
