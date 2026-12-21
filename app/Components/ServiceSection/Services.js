@@ -29,12 +29,16 @@ const Products = async () => {
   const candidates = orderCollections(shopifyCollections, HOME_PRODUCT_ROWS).filter(
     (c) => !HOME_HIDDEN_ROWS.includes(c.handle)
   );
+  // A row is shown only if it has a product the rows above have not shown,
+  // so the same products are not repeated row after row.
   const collectionsWithProducts = [];
-  for (const collection of candidates.slice(0, MAX_ROWS * 2)) {
+  const shownIds = new Set();
+  for (const collection of candidates.slice(0, MAX_ROWS * 3)) {
     if (collectionsWithProducts.length >= MAX_ROWS) break;
     try {
       const products = await fetchShopifyProducts(4, collection.handle);
-      if (products.length > 0) {
+      if (products.some((p) => !shownIds.has(p.id))) {
+        products.forEach((p) => shownIds.add(p.id));
         collectionsWithProducts.push({ ...collection, products });
       }
     } catch (error) {

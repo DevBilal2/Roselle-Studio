@@ -38,10 +38,6 @@ const ProductsGrid = ({ data }) => {
 
   const visibleItems = expanded ? data : data.slice(0, visibleCount);
 
-  // Same column width however many products a row has, so two products
-  // don't stretch to fill the row: 2 across on small tablets, 3 on tablets,
-  // 4 on computers.
-  const gridColsClass = "grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
 
   const handleViewDetails = (product) => {
     if (product.handle) {
@@ -79,9 +75,16 @@ const ProductsGrid = ({ data }) => {
         {data.map((item) => card(item, "w-[42%] shrink-0 snap-start"))}
       </div>
 
-      {/* Bigger screens: the grid */}
-      <div className={`hidden sm:grid min-w-0 gap-x-3 gap-y-6 sm:gap-10 ${gridColsClass}`}>
-        {visibleItems.map((item) => card(item, "w-full"))}
+      {/* Bigger screens: 2 across on small tablets, 3 on tablets, 4 on computers.
+          Each card keeps that width however many products there are, and a
+          row with fewer is centred, so it never leaves an empty half. */}
+      <div className="hidden min-w-0 flex-wrap justify-center gap-10 sm:flex">
+        {visibleItems.map((item) =>
+          card(
+            item,
+            "w-[calc(50%-1.25rem)] md:w-[calc(33.333%-1.667rem)] lg:w-[calc(25%-1.875rem)]"
+          )
+        )}
       </div>
 
       {data.length > visibleCount && (
