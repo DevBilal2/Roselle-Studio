@@ -16,8 +16,9 @@ export default async function NewArrivals() {
       <div className="mx-auto max-w-7xl">
         <SectionHeading id="new-arrivals" title="New arrivals" linkHref="/collections/new-arrivals" linkText="View collection" />
         <div className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-6">
-          {products.map((p) => (
-            <article key={p.id} className="min-w-0">
+          {products.map((p, i) => (
+            // Phones and tablets show two, so the row stays even
+            <article key={p.id} className={`min-w-0 ${i === 2 ? "hidden lg:block" : ""}`}>
               <Link href={`/products/${p.handle}`} className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-4 focus-visible:ring-offset-shell-deep">
                 <span className="relative block aspect-square overflow-hidden rounded-2xl bg-shell">
                   {p.image && (
