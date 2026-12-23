@@ -15,8 +15,9 @@ const ProductGrid = ({ data }) => {
     }
   };
 
+  // As many cards as fit: each at least about 150px and up to about 240px wide
   return (
-    <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
+    <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(clamp(9.5rem,22vw,15rem),1fr))] gap-x-3 gap-y-7 sm:gap-x-5 lg:gap-x-6 lg:gap-y-10">
       {data.map((item, index) => (
         <button
           key={item.id || index}
