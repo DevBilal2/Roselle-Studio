@@ -2,48 +2,49 @@ import Image from "next/image";
 import Link from "next/link";
 import { HERO_PHOTO } from "../../lib/storeConfig";
 
-// The top of the homepage: the promise, two ways in, and one arched photo
+// The top of the homepage: one full photo, with the promise and two ways in over it
 export default function Hero() {
   return (
-    <section className="bg-forest-800 text-shell">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.15fr_1fr] md:gap-12 md:py-20 lg:px-12 lg:py-24">
-        <div>
-          <p className="text-sm text-sage-200">
-            Floral and gifting studio · Lahore
-          </p>
-          <h1 className="mt-5 font-serif text-[2.6rem] leading-[1.05] font-normal text-balance sm:text-5xl lg:text-[4.1rem]">
+    <section className="relative isolate flex min-h-[calc(100svh-7rem)] items-end overflow-hidden bg-forest-900 text-shell md:min-h-[38rem] md:items-center lg:min-h-[44rem]">
+      <Image
+        src={HERO_PHOTO.src}
+        alt={HERO_PHOTO.alt}
+        fill
+        priority
+        sizes="100vw"
+        className="-z-20 object-cover object-[50%_70%] md:object-[70%_62%]"
+      />
+      {/* Shade so the words stay readable: from below on phones, from the left on computers */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-950/90 via-forest-950/45 to-transparent md:bg-gradient-to-r md:from-forest-950/85 md:via-forest-950/45 md:to-transparent"
+      />
+
+      <div className="mx-auto w-full max-w-7xl px-5 pb-12 pt-40 sm:px-8 md:py-24 lg:px-12">
+        <div className="max-w-xl">
+          <p className="text-sm text-sage-100">Floral and gifting studio · Lahore</p>
+          <h1 className="mt-4 font-serif text-[2.6rem] leading-[1.05] font-normal text-balance sm:text-5xl lg:text-[4.1rem]">
             Gifts she will keep,{" "}
             <span className="text-blush-200">long after the day</span>
           </h1>
-          <p className="mt-6 max-w-md text-[15px] leading-relaxed text-sage-100/90 sm:text-base">
+          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-shell/90 sm:text-base">
             Bouquets, baskets and gift sets, arranged by hand and presented the
             way a gift should be. Made to order in Lahore.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/collections/gift-sets"
-              className="inline-flex min-h-12 items-center rounded-full bg-blush-200 px-7 text-sm font-medium text-forest-900 transition-colors hover:bg-blush-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush-200 focus-visible:ring-offset-2 focus-visible:ring-offset-forest-800"
+              className="inline-flex min-h-12 items-center rounded-full bg-blush-200 px-7 text-sm font-medium text-forest-900 transition-colors hover:bg-blush-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush-200 focus-visible:ring-offset-2 focus-visible:ring-offset-forest-900"
             >
               Shop gifting
             </Link>
             <Link
               href="/contact"
-              className="inline-flex min-h-12 items-center rounded-full border border-sage-200/60 px-7 text-sm font-medium text-shell transition-colors hover:border-shell hover:bg-forest-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shell"
+              className="inline-flex min-h-12 items-center rounded-full border border-shell/60 px-7 text-sm font-medium text-shell transition-colors hover:border-shell hover:bg-shell/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shell"
             >
               Corporate and events
             </Link>
           </div>
-        </div>
-
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-[22rem] overflow-hidden rounded-t-full rounded-b-2xl bg-blush-200 md:max-w-none">
-          <Image
-            src={HERO_PHOTO.src}
-            alt={HERO_PHOTO.alt}
-            fill
-            priority
-            sizes="(min-width: 768px) 42vw, 90vw"
-            className="object-cover"
-          />
         </div>
       </div>
     </section>

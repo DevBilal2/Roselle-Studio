@@ -1,5 +1,4 @@
 import Hero from "./Components/Home/Hero";
-import TrustStrip from "./Components/Home/TrustStrip";
 import ShopByOccasion from "./Components/Home/ShopByOccasion";
 import NewArrivals from "./Components/Home/NewArrivals";
 import SpacesAndBrands from "./Components/Home/SpacesAndBrands";
@@ -65,7 +64,6 @@ export default function Home() {
       />
       <main>
         <Hero />
-        <TrustStrip />
         <ShopByOccasion />
         <NewArrivals />
         <SpacesAndBrands />
