@@ -3,17 +3,10 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, ChevronDown } from "lucide-react";
 
-const COLUMN_COUNT = 4;
-
-function chunkIntoColumns(items, columns = COLUMN_COUNT) {
-  const result = Array.from({ length: columns }, () => []);
-  items.forEach((item, i) => result[i % columns].push(item));
-  return result;
-}
-
-const DROPDOWN_MAX_W = 800;
+const DROPDOWN_MAX_W = 1040;
 const VIEW_MARGIN = 16;
 
 export default function FeaturedProductsDropdown() {
@@ -21,7 +14,8 @@ export default function FeaturedProductsDropdown() {
   const [isVisible, setIsVisible] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ left: 0, top: 0 });
   const [panelWidth, setPanelWidth] = useState(DROPDOWN_MAX_W);
-  const [collections, setCollections] = useState([]);
+  // Collections in columns (Explore, Occasions, Budget) and one product for the picture card
+  const [menu, setMenu] = useState({ groups: [], feature: null });
   const [loading, setLoading] = useState(true);
   const triggerRef = useRef(null);
   const dropdownRef = useRef(null);
@@ -29,17 +23,22 @@ export default function FeaturedProductsDropdown() {
 
   useEffect(() => {
     setLoading(true);
-    fetch("/api/collections")
-      .then((res) => res.ok ? res.json() : [])
-      .then((data) => setCollections(Array.isArray(data) ? data : []))
-      .catch(() => setCollections([]))
+    fetch("/api/shop-menu")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) =>
+        setMenu({
+          groups: Array.isArray(data?.groups) ? data.groups : [],
+          feature: data?.feature || null,
+        })
+      )
+      .catch(() => setMenu({ groups: [], feature: null }))
       .finally(() => setLoading(false));
   }, []);
 
-  const collectionColumns = chunkIntoColumns(
-    collections.map((c) => ({ name: c.title, href: `/collections/${c.handle}` })),
-    COLUMN_COUNT
-  );
+  const closeMenu = () => {
+    setIsVisible(false);
+    setTimeout(() => setIsOpen(false), 200);
+  };
 
   const handleMouseEnter = () => {
     clearTimeout(timeoutRef.current);
@@ -278,29 +277,69 @@ className="no-underline whitespace-nowrap text-green-800 hover:text-green-700 tr
               <div className="py-8 text-center text-stone-500 text-sm">
                 Loading collections…
               </div>
-            ) : collections.length === 0 ? (
+            ) : menu.groups.length === 0 ? (
               <div className="py-8 text-center text-stone-500 text-sm">
                 No collections yet.
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-                {collectionColumns.map((column, colIndex) => (
-                  <div key={colIndex} className="min-w-0 space-y-1">
-                    {column.map((item, itemIndex) => (
-                      <Link
-                        key={itemIndex}
-                        href={item.href}
-                        className="block rounded px-2 py-2.5 text-sm text-green-800 transition-colors hover:bg-green-50/80 hover:text-green-700 touch-manipulation"
-                        onClick={() => {
-                          setIsVisible(false);
-                          setTimeout(() => setIsOpen(false), 200);
-                        }}
-                      >
-                        {item.name}
-                      </Link>
-                    ))}
-                  </div>
-                ))}
+              <div className="flex gap-6 lg:gap-10">
+                <nav
+                  aria-label="Shop collections"
+                  className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3"
+                >
+                  {menu.groups.map((group) => (
+                    <div key={group.title} className="min-w-0">
+                      <p className="mb-3 text-sm font-semibold text-green-800">
+                        {group.title}
+                      </p>
+                      <ul className="space-y-0.5">
+                        {group.collections.map((c) => (
+                          <li key={c.handle}>
+                            <Link
+                              href={`/collections/${c.handle}`}
+                              className="-mx-2 block rounded-lg px-2 py-2 text-[15px] text-stone-800 transition-colors hover:bg-green-50 hover:text-green-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 touch-manipulation"
+                              onClick={closeMenu}
+                            >
+                              {c.title}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </nav>
+
+                {menu.feature && (
+                  <Link
+                    href={`/products/${menu.feature.handle}`}
+                    onClick={closeMenu}
+                    className="group/card relative hidden w-60 shrink-0 overflow-hidden rounded-2xl border border-stone-200 bg-stone-50 lg:block aspect-[4/5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700"
+                  >
+                    {menu.feature.image && (
+                      <Image
+                        src={menu.feature.image}
+                        alt={menu.feature.altText || menu.feature.title}
+                        fill
+                        sizes="240px"
+                        className="object-cover transition-transform duration-500 group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100"
+                      />
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-white via-white/95 to-white/0 px-4 pb-4 pt-10">
+                      <p className="text-xs text-stone-600">{menu.feature.label}</p>
+                      <p className="mt-0.5 font-serif text-base leading-snug text-stone-900 line-clamp-2">
+                        {menu.feature.title}
+                      </p>
+                      <span className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-green-800">
+                        Shop now
+                        <ArrowRight
+                          size={14}
+                          aria-hidden="true"
+                          className="transition-transform group-hover/card:translate-x-0.5"
+                        />
+                      </span>
+                    </div>
+                  </Link>
+                )}
               </div>
             )}
           </div>
