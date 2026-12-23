@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/app/context/CartContext";
 import { formatProductPrice } from "@/app/lib/formatProductPrice";
@@ -38,7 +38,11 @@ export default function ProductDetail({ product }) {
   // Gift baskets: "Add gifts inside this basket" and an optional note
   const [giftsInside, setGiftsInside] = useState(false);
   const [giftNote, setGiftNote] = useState("");
-  const { addToCart } = useCart();
+  const { addToCart, openCart } = useCart();
+  // Shows "Added" on the button for a moment after a click
+  const [justAdded, setJustAdded] = useState(false);
+  const addedTimer = useRef(null);
+  useEffect(() => () => clearTimeout(addedTimer.current), []);
   const images = product.images || [product.image];
   const galleryImages = images.filter(Boolean).length > 0 ? images.filter(Boolean) : [null];
 
@@ -50,6 +54,11 @@ export default function ProductDetail({ product }) {
         ? { inside: true, note: giftNote.trim().slice(0, GIFT_NOTE_MAX) }
         : null;
     addToCart(product, quantity, "", "", gift);
+    // Show it worked: the button says Added and the cart slides open
+    setJustAdded(true);
+    clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setJustAdded(false), 2000);
+    openCart();
   };
 
   const handleWishlist = () => {
@@ -452,10 +461,24 @@ export default function ProductDetail({ product }) {
             <div className="mb-8">
               <button
                 onClick={handleAddToCart}
-                className="w-full py-4 bg-stone-800 text-white rounded-full hover:bg-stone-900 transition-all duration-300 shadow-sm hover:shadow-md font-semibold flex items-center justify-center gap-3 border border-stone-900"
+                aria-live="polite"
+                className={`w-full py-4 text-white rounded-full transition-all duration-300 shadow-sm hover:shadow-md font-semibold flex items-center justify-center gap-3 border ${
+                  justAdded
+                    ? "bg-green-800 border-green-900"
+                    : "bg-stone-800 hover:bg-stone-900 border-stone-900"
+                }`}
               >
-                <ShoppingBag size={22} />
-                <span>Add to Cart • {formatProductPrice(product)}</span>
+                {justAdded ? (
+                  <>
+                    <Check size={22} aria-hidden="true" />
+                    <span>Added to cart</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag size={22} aria-hidden="true" />
+                    <span>Add to Cart • {formatProductPrice(product)}</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -655,10 +678,17 @@ export default function ProductDetail({ product }) {
         <button
           type="button"
           onClick={handleAddToCart}
-          className="ml-auto flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-stone-900 px-4 font-semibold text-white touch-manipulation active:bg-stone-800"
+          aria-live="polite"
+          className={`ml-auto flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 font-semibold text-white touch-manipulation transition-colors ${
+            justAdded ? "bg-green-800" : "bg-stone-900 active:bg-stone-800"
+          }`}
         >
-          <ShoppingBag size={18} aria-hidden="true" />
-          Add to cart
+          {justAdded ? (
+            <Check size={18} aria-hidden="true" />
+          ) : (
+            <ShoppingBag size={18} aria-hidden="true" />
+          )}
+          {justAdded ? "Added" : "Add to cart"}
         </button>
       </div>
     </div>

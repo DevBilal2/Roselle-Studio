@@ -6,7 +6,7 @@ const BLUR =
   "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q==";
 
 const DEFAULT_SIZES =
-  "(max-width: 1024px) 50vw, 33vw";
+  "(min-width: 768px) 240px, 50vw";
 
 /**
  * Listing card image: optional second gallery image fades in on hover (desktop).
@@ -34,7 +34,7 @@ export default function ProductCardImage({
           alt=""
           aria-hidden
           fill
-          className="absolute inset-0 z-0 object-contain object-center p-1.5 sm:p-2"
+          className="absolute inset-0 z-0 object-cover object-center"
           sizes={sizes}
           loading="lazy"
           quality={quality}
@@ -45,7 +45,7 @@ export default function ProductCardImage({
           src={item.image}
           alt={alt}
           fill
-          className="absolute inset-0 z-[1] object-contain object-center p-1.5 transition-opacity duration-500 ease-out group-hover:opacity-0 sm:p-2 motion-reduce:transition-none motion-reduce:group-hover:opacity-100"
+          className="absolute inset-0 z-[1] object-cover object-center transition-opacity duration-500 ease-out group-hover:opacity-0 motion-reduce:transition-none motion-reduce:group-hover:opacity-100"
           sizes={sizes}
           loading="lazy"
           quality={quality}
@@ -61,7 +61,7 @@ export default function ProductCardImage({
       src={item.image}
       alt={alt}
       fill
-      className="object-contain object-center p-1.5 transition-opacity duration-300 group-hover:opacity-95 sm:p-2"
+      className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       sizes={sizes}
       loading="lazy"
       quality={quality}

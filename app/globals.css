@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+/* The shop's look (from the owner's homepage concept): deep green, soft pink,
+   sage, warm off-white; Cormorant Garamond headings and Jost text. */
+@theme {
+  --font-sans: var(--font-jost), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --color-forest-950: #072a1f;
+  --color-forest-900: #0b3427;
+  --color-forest-800: #114a38;
+  --color-forest-700: #1b5e48;
+  --color-forest-600: #2b7359;
+  --color-blush-300: #e2b5ab;
+  --color-blush-200: #ecc8c0;
+  --color-blush-100: #f6e6e1;
+  --color-sage-200: #c5d6cb;
+  --color-sage-100: #d9e5dd;
+  --color-shell: #faf6f2;
+  --color-shell-deep: #f4ece6;
+}
+
 /* Rich text from Shopify (blog posts, collection descriptions).
    Tailwind's reset removes heading sizes and list bullets, so restore them here. */
 .rich-text > * + * { margin-top: 1rem; }
