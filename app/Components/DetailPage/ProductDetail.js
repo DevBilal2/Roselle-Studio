@@ -271,8 +271,8 @@ export default function ProductDetail({ product }) {
             )}
           </div>
 
-          {/* Product Info Section */}
-          <div className="px-4 sm:px-5 lg:px-0">
+          {/* Product Info Section: kept to a readable width so it never outweighs the photo */}
+          <div className="px-4 sm:px-5 lg:max-w-lg lg:px-0 lg:pt-2">
             {/* Brand & Category */}
             <div className="mb-4">
               <span className="text-sm font-medium text-stone-600 uppercase tracking-wider">
@@ -291,7 +291,7 @@ export default function ProductDetail({ product }) {
             </div>
 
             {/* Product Title */}
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight text-stone-800 mb-3 sm:mb-4">
+            <h1 className="font-serif text-[1.75rem] sm:text-3xl lg:text-[2.25rem] font-normal leading-tight text-balance text-forest-900 mb-3 sm:mb-4">
               {product.Heading}
             </h1>
 
@@ -307,7 +307,7 @@ export default function ProductDetail({ product }) {
             {/* Price */}
             <div className="mb-6">
               <div className="flex items-baseline gap-3">
-                <span className="text-3xl md:text-5xl font-bold text-stone-800">
+                <span className="text-2xl md:text-[1.6rem] font-medium text-stone-800">
                   {formatProductPrice(product)}
                 </span>
                 {product.originalPrice && (
@@ -463,7 +463,7 @@ export default function ProductDetail({ product }) {
               <button
                 onClick={handleAddToCart}
                 aria-live="polite"
-                className={`w-full py-4 text-white rounded-full transition-all duration-300 shadow-sm hover:shadow-md font-semibold flex items-center justify-center gap-3 border ${
+                className={`w-full py-3.5 text-sm text-white rounded-full transition-all duration-300 shadow-sm hover:shadow-md font-semibold flex items-center justify-center gap-3 border ${
                   justAdded
                     ? "bg-green-800 border-green-900"
                     : "bg-stone-800 hover:bg-stone-900 border-stone-900"
