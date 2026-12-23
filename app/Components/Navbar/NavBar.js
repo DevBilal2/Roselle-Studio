@@ -54,7 +54,7 @@ export default function NavBar({ className, ulClassName }) {
   return (
     <nav
       className={`sticky top-0 md:relative z-[1000] px-3 sm:px-5 lg:px-8 xl:px-[8%] py-1.5 md:py-4 flex flex-col items-center transition-all duration-300 ease-in-out w-full 
-        bg-stone-50/95 backdrop-blur-sm border-b border-stone-200/50 ${className}`}
+        bg-shell/95 backdrop-blur-sm border-b border-stone-200/60 ${className}`}
     >
       {/* Top Row: Mobile Menu (left) + Logo (center) + Cart/Account (right) */}
       <div className="w-full flex min-w-0 items-center justify-between gap-2">
@@ -67,7 +67,7 @@ export default function NavBar({ className, ulClassName }) {
         <div className="flex min-w-0 flex-1 justify-center md:flex-none md:justify-start" suppressHydrationWarning>
           <Link
             href="/"
-            className="flex max-w-full min-w-0 items-center gap-2 font-bold text-green-800 tracking-tight md:text-xl lg:mr-8 lg:text-2xl"
+            className="flex max-w-full min-w-0 items-center gap-2 font-serif text-xl font-medium text-forest-800 md:text-2xl lg:mr-8 lg:text-[1.7rem]"
           >
             <Image
               src="/image.png"

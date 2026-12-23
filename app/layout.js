@@ -1,10 +1,11 @@
 import { CartProvider } from "./context/CartContext";
 import dynamic from "next/dynamic";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_URL, DELIVERY_SUMMARY, SHARE_IMAGE } from "./lib/storeConfig";
 import "./globals.css";
 import MobileTabBar from "./Components/Navbar/MobileTabBar";
+import AnnouncementBar from "./Components/Navbar/AnnouncementBar";
 
 // Use ClientOnlyWrapper for client-only components (handles ssr: false internally)
 const ClientOnlyWrapper = dynamic(
@@ -28,20 +29,20 @@ const Footer = dynamic(
 );
 
 
-// Optimize font loading for better LCP
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// The shop's fonts: Jost for text, Cormorant Garamond for headings
+const jost = Jost({
+  variable: "--font-jost",
   subsets: ["latin"],
   display: "swap",
-  preload: false, // Defer font preload to improve initial load
   adjustFontFallback: true,
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
   display: "swap",
-  preload: false,
 });
 
 export const viewport = {
@@ -106,13 +107,14 @@ export default function RootLayout({ children }) {
           <style dangerouslySetInnerHTML={{
             __html: `
               /* Critical above-the-fold styles */
-              body{margin:0;font-family:var(--font-geist-sans),system-ui,-apple-system,sans-serif}
+              body{margin:0;font-family:var(--font-jost),system-ui,-apple-system,sans-serif}
               .scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}
               .scrollbar-hide::-webkit-scrollbar{display:none}
             `
           }} />
         </head>
-        <body className={`${geistSans.variable} ${geistMono.variable} pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0`}>
+        <body className={`${jost.variable} ${cormorant.variable} bg-shell text-stone-800 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0`}>
+          <AnnouncementBar />
           <NavBarScrollEffect />
           {children}
           {/* Client-only components loaded after page is interactive */}

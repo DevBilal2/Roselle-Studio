@@ -58,6 +58,31 @@ export const HOME_COLLECTION_CARDS = [
   "congratulations",
 ];
 
+/** Homepage "Shop by occasion" cards, in order: the first four that have
+ *  something on sale. Photos come from CATEGORY_PHOTOS. */
+export const HOME_OCCASION_CARDS = [
+  "gift-sets",
+  "birthday",
+  "anniversary",
+  "wedding",
+  "congratulations",
+  "thank-you",
+  "eid-and-ramadan",
+];
+
+/** The product whose photo fills the arch at the top of the homepage. */
+export const HERO_PRODUCT_HANDLE = "pink-peony-gift-basket-with-fairy-lights";
+
+/** The product whose photo shows beside "Floral design for spaces and brands". */
+export const SPACES_PRODUCT_HANDLE = "red-and-white-roses-in-a-tall-ceramic-vase";
+
+/** What the shop offers businesses and events (owner, 2026-12-23: no rentals). */
+export const BUSINESS_SERVICES = [
+  "Corporate floral styling",
+  "Events and nikah trays",
+  "Bulk and seasonal gifting",
+];
+
 /** Collections shown as product rows on the homepage, in order.
  *  Collections without products are skipped and the next one fills in. */
 export const HOME_PRODUCT_ROWS = [
