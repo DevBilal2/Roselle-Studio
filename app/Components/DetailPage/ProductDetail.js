@@ -5,7 +5,6 @@ import { useCart } from "@/app/context/CartContext";
 import { formatProductPrice } from "@/app/lib/formatProductPrice";
 import { DELIVERY_SUMMARY, GIFT_NOTE_MAX, WHATSAPP_NUMBER } from "@/app/lib/storeConfig";
 import {
-  Check,
   ShoppingBag,
   Heart,
   Star,
