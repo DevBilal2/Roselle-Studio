@@ -74,6 +74,8 @@ export const HOME_OCCASION_CARDS = [
  *  Google Gemini on the owner's request, 2026-12-23. */
 export const HERO_PHOTO = {
   src: "/hero-bouquet.jpg",
+  /** Wide version for tablets and computers (1344 x 756), also made with Gemini */
+  wideSrc: "/hero-bouquet-wide.jpg",
   alt: "A bouquet of pink peonies and cream roses wrapped in blush paper with a satin bow",
 };
 

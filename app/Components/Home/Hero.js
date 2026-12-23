@@ -6,18 +6,29 @@ import { HERO_PHOTO } from "../../lib/storeConfig";
 export default function Hero() {
   return (
     <section className="relative isolate flex min-h-[calc(100svh-7rem)] items-end overflow-hidden bg-forest-900 text-shell md:min-h-[38rem] md:items-center lg:min-h-[44rem]">
+      {/* Tall photo on phones, wide photo on tablets and computers */}
       <Image
         src={HERO_PHOTO.src}
         alt={HERO_PHOTO.alt}
         fill
         priority
-        sizes="100vw"
-        className="-z-20 object-cover object-[50%_70%] md:object-[70%_62%]"
+        quality={90}
+        sizes="(min-width: 768px) 1px, 100vw"
+        className="-z-20 object-cover object-[50%_70%] md:hidden"
+      />
+      <Image
+        src={HERO_PHOTO.wideSrc}
+        alt=""
+        fill
+        priority
+        quality={90}
+        sizes="(min-width: 768px) 100vw, 1px"
+        className="-z-20 hidden object-cover object-[70%_50%] md:block"
       />
       {/* Shade so the words stay readable: from below on phones, from the left on computers */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-950/90 via-forest-950/45 to-transparent md:bg-gradient-to-r md:from-forest-950/85 md:via-forest-950/45 md:to-transparent"
+        className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-950/90 via-forest-950/45 to-transparent md:bg-gradient-to-r md:from-forest-950/75 md:via-forest-950/30 md:to-transparent"
       />
 
       <div className="mx-auto w-full max-w-7xl px-5 pb-12 pt-40 sm:px-8 md:py-24 lg:px-12">
