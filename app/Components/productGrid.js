@@ -25,7 +25,7 @@ const ProductGrid = ({ data }) => {
           onClick={() => handleViewDetails(item)}
           className="group w-full min-w-0 cursor-pointer touch-manipulation text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2"
         >
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-shell-deep">
+          <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-shell-deep">
             <ProductCardImage item={item} />
           </div>
           <div className="mt-3 flex flex-col gap-0.5 px-0.5">

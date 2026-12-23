@@ -20,7 +20,7 @@ export default async function NewArrivals() {
             // Phones and tablets show two, so the row stays even
             <article key={p.id} className={`min-w-0 ${i === 2 ? "hidden lg:block" : ""}`}>
               <Link href={`/products/${p.handle}`} className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-4 focus-visible:ring-offset-shell-deep">
-                <span className="relative block aspect-square overflow-hidden rounded-2xl bg-shell">
+                <span className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-shell">
                   {p.image && (
                     <Image
                       src={p.image}
