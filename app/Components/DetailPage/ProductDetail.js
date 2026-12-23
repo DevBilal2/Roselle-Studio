@@ -33,7 +33,6 @@ export default function ProductDetail({ product }) {
     product.sizes?.[0] || "Standard"
   );
   const [addedToWishlist, setAddedToWishlist] = useState(false);
-  const [activeTab, setActiveTab] = useState("description");
   const [mobileImage, setMobileImage] = useState(0);
   // Gift baskets: "Add gifts inside this basket" and an optional note
   const [giftsInside, setGiftsInside] = useState(false);
@@ -97,7 +96,8 @@ export default function ProductDetail({ product }) {
       </div>
 
       <div className="mx-auto px-0 pb-4 sm:py-4 lg:px-8 lg:py-4 xl:px-[8%]">
-        <div className="grid grid-cols-1 gap-4 sm:gap-8 lg:grid-cols-2 lg:gap-12">
+        {/* Photo column grows with the screen but stops at about 480px wide, so the photo never takes over the page */}
+        <div className="grid grid-cols-1 gap-4 sm:gap-8 lg:grid-cols-[minmax(0,clamp(20rem,34vw,30rem))_minmax(0,1fr)] lg:gap-12 xl:gap-16">
           {/* Phones: swipe sideways through the photos; the counter shows which one you are on */}
           <div className="relative lg:hidden">
             <div
@@ -111,7 +111,7 @@ export default function ProductDetail({ product }) {
               {galleryImages.map((img, index) => (
                 <div
                   key={index}
-                  className="relative aspect-square w-full shrink-0 snap-center overflow-hidden bg-stone-100"
+                  className="relative aspect-[4/5] w-full shrink-0 snap-center overflow-hidden bg-stone-100"
                 >
                   {img ? (
                     <Image
@@ -177,14 +177,14 @@ export default function ProductDetail({ product }) {
 
           {/* Desktop: main + thumbnails */}
           <div className="hidden lg:block">
-            <div className="relative mb-3 aspect-square w-full overflow-hidden bg-stone-100">
+            <div className="relative mb-3 aspect-[3/4] w-full overflow-hidden rounded-2xl bg-stone-100">
               {images[selectedImage] ? (
                 <Image
                   src={images[selectedImage]}
                   alt={`${product.Heading} - Image ${selectedImage + 1}`}
                   fill
                   className="object-cover object-center"
-                  sizes="(max-width: 1280px) 50vw, 40vw"
+                  sizes="(min-width: 1024px) 480px, 100vw"
                   priority
                   quality={75}
                 />
@@ -270,8 +270,9 @@ export default function ProductDetail({ product }) {
             )}
           </div>
 
-          {/* Product Info Section */}
-          <div className="px-4 sm:px-5 lg:px-0">
+          {/* Product Info Section: kept to a readable width so it never outweighs the photo */}
+          <div className="px-4 sm:px-5 lg:px-0 lg:pt-2 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(15rem,19rem)] xl:items-start xl:gap-10">
+            <div className="lg:max-w-lg">
             {/* Brand & Category */}
             <div className="mb-4">
               <span className="text-sm font-medium text-stone-600 uppercase tracking-wider">
@@ -290,7 +291,7 @@ export default function ProductDetail({ product }) {
             </div>
 
             {/* Product Title */}
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight text-stone-800 mb-3 sm:mb-4">
+            <h1 className="font-serif text-[1.75rem] sm:text-3xl lg:text-[2.25rem] font-normal leading-tight text-balance text-forest-900 mb-3 sm:mb-4">
               {product.Heading}
             </h1>
 
@@ -306,7 +307,7 @@ export default function ProductDetail({ product }) {
             {/* Price */}
             <div className="mb-6">
               <div className="flex items-baseline gap-3">
-                <span className="text-3xl md:text-5xl font-bold text-stone-800">
+                <span className="text-2xl md:text-[1.6rem] font-medium text-stone-800">
                   {formatProductPrice(product)}
                 </span>
                 {product.originalPrice && (
@@ -462,7 +463,7 @@ export default function ProductDetail({ product }) {
               <button
                 onClick={handleAddToCart}
                 aria-live="polite"
-                className={`w-full py-4 text-white rounded-full transition-all duration-300 shadow-sm hover:shadow-md font-semibold flex items-center justify-center gap-3 border ${
+                className={`w-full py-3.5 text-sm text-white rounded-full transition-all duration-300 shadow-sm hover:shadow-md font-semibold flex items-center justify-center gap-3 border ${
                   justAdded
                     ? "bg-green-800 border-green-900"
                     : "bg-stone-800 hover:bg-stone-900 border-stone-900"
@@ -481,120 +482,60 @@ export default function ProductDetail({ product }) {
                 )}
               </button>
             </div>
-          </div>
-        </div>
+            </div>
 
-        {/* Tabs Section - Description & Reviews */}
-        <div className="mb-16 mt-12 px-5 lg:px-0">
-          {/* Tabs Navigation */}
-          <div className="flex border-b border-stone-200 mb-8">
-            <button
-              onClick={() => setActiveTab("description")}
-              className={`px-6 py-3 text-lg font-medium transition-colors relative ${
-                activeTab === "description"
-                  ? "text-stone-800"
-                  : "text-stone-500 hover:text-stone-600"
-              }`}
-            >
-              Description
-              {activeTab === "description" && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-stone-800"></div>
-              )}
-            </button>
-            <button
-              onClick={() => setActiveTab("reviews")}
-              className={`px-6 py-3 text-lg font-medium transition-colors relative ${
-                activeTab === "reviews"
-                  ? "text-stone-800"
-                  : "text-stone-500 hover:text-stone-600"
-              }`}
-            >
-              Reviews
-              {activeTab === "reviews" && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-stone-800"></div>
-              )}
-            </button>
-          </div>
-
-          {/* Description Tab Content */}
-          {activeTab === "description" && (
-            <div className="space-y-8">
-              <div>
-                <h3 className="text-2xl font-bold text-stone-800 mb-4">
-                  Product Details
-                </h3>
-                {/* Only the product's own description; nothing is made up
-                    for a product that has none */}
-                {(product.fullDescription || product.description) && (
-                  <p className="text-stone-700 leading-relaxed text-lg">
+            {/* Side panel: what the piece is, delivery and care, in the space beside the buy box on wide screens */}
+            <aside className="mt-2 rounded-2xl bg-shell-deep p-6 text-sm text-stone-700 lg:max-w-lg xl:mt-0">
+              {(product.fullDescription || product.description) && (
+                <section>
+                  <h2 className="font-serif text-xl text-forest-900">About this piece</h2>
+                  <p className="mt-2 leading-relaxed">
                     {product.fullDescription || product.description}
                   </p>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div>
-                  <h4 className="text-xl font-semibold text-stone-800 mb-3">
-                    Delivery and Payment
-                  </h4>
-                  <ul className="space-y-3">
+                </section>
+              )}
+              <section className="mt-6 border-t border-stone-300/60 pt-5 first:mt-0 first:border-0 first:pt-0">
+                <h2 className="font-serif text-xl text-forest-900">Delivery and payment</h2>
+                <ul className="mt-3 space-y-2.5">
+                  {[
+                    DELIVERY_SUMMARY,
+                    "Pay by Cash on Delivery or bank transfer",
+                    "Questions before ordering? Message us on WhatsApp",
+                  ].map((line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <Check className="mt-0.5 shrink-0 text-forest-700" size={16} aria-hidden="true" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              {/* Written for artificial flowers, so only flower products show it */}
+              {product.isFlower && (
+                <section className="mt-6 border-t border-stone-300/60 pt-5">
+                  <h2 className="font-serif text-xl text-forest-900">Care</h2>
+                  <ul className="mt-3 space-y-2.5">
                     {[
-                      DELIVERY_SUMMARY,
-                      "Pay by Cash on Delivery or bank transfer",
-                      "Questions before ordering? Message us on WhatsApp",
+                      "Dust gently with a soft cloth",
+                      "Keep out of direct sunlight so the colours stay true",
+                      "Store in a dry place",
+                      "No water needed; it lasts for years",
                     ].map((line) => (
                       <li key={line} className="flex items-start gap-2">
-                        <Check
-                          className="text-emerald-600 mt-1 flex-shrink-0"
-                          size={20}
-                        />
-                        <span className="text-stone-700">{line}</span>
+                        <Check className="mt-0.5 shrink-0 text-forest-700" size={16} aria-hidden="true" />
+                        <span>{line}</span>
                       </li>
                     ))}
                   </ul>
-                </div>
+                </section>
+              )}
+            </aside>
+          </div>
+        </div>
 
-                {/* Written for artificial flowers, so only flower products
-                    (bouquets, bunches, flower boxes) show it */}
-                {product.isFlower && (
-                  <div>
-                    <h4 className="text-xl font-semibold text-stone-800 mb-3">
-                      Care Instructions
-                    </h4>
-                    <ul className="space-y-3">
-                      <li className="flex items-start gap-2">
-                        <span className="text-stone-600 font-medium">🧹</span>
-                        <span className="text-stone-700">
-                          Dust gently with a soft cloth
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-stone-600 font-medium">☀️</span>
-                        <span className="text-stone-700">
-                          Avoid direct sunlight to prevent fading
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-stone-600 font-medium">🏠</span>
-                        <span className="text-stone-700">
-                          Store in a dry place
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-stone-600 font-medium">✨</span>
-                        <span className="text-stone-700">
-                          No watering needed — lasts for years
-                        </span>
-                      </li>
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
+        {/* Reviews */}
+        <div className="mb-16 mt-12 px-5 lg:px-0">
           {/* Reviews Tab Content */}
-          {activeTab === "reviews" && (
+          {(
             <div>
               <h3 className="text-2xl font-bold text-stone-800 mb-4">
                 Customer Reviews
