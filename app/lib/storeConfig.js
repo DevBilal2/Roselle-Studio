@@ -70,8 +70,12 @@ export const HOME_OCCASION_CARDS = [
   "eid-and-ramadan",
 ];
 
-/** The product whose photo fills the arch at the top of the homepage. */
-export const HERO_PRODUCT_HANDLE = "pink-peony-gift-basket-with-fairy-lights";
+/** The photo in the arch at the top of the homepage (in /public). Made with
+ *  Google Gemini on the owner's request, 2026-12-23. */
+export const HERO_PHOTO = {
+  src: "/hero-bouquet.jpg",
+  alt: "A bouquet of pink peonies and cream roses wrapped in blush paper with a satin bow",
+};
 
 /** The product whose photo shows beside "Floral design for spaces and brands". */
 export const SPACES_PRODUCT_HANDLE = "red-and-white-roses-in-a-tall-ceramic-vase";

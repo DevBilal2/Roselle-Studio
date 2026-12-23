@@ -1,13 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { fetchProductByHandle } from "../../lib/shopify";
-import { HERO_PRODUCT_HANDLE } from "../../lib/storeConfig";
+import { HERO_PHOTO } from "../../lib/storeConfig";
 
 // The top of the homepage: the promise, two ways in, and one arched photo
-export default async function Hero() {
-  const product = await fetchProductByHandle(HERO_PRODUCT_HANDLE).catch(() => null);
-  const photo = product?.featuredImage?.url || null;
-
+export default function Hero() {
   return (
     <section className="bg-forest-800 text-shell">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.15fr_1fr] md:gap-12 md:py-20 lg:px-12 lg:py-24">
@@ -40,16 +36,14 @@ export default async function Hero() {
         </div>
 
         <div className="relative mx-auto aspect-[4/5] w-full max-w-[22rem] overflow-hidden rounded-t-full rounded-b-2xl bg-blush-200 md:max-w-none">
-          {photo && (
-            <Image
-              src={photo}
-              alt={product?.featuredImage?.altText || product?.title || "A Rosélle Studio gift"}
-              fill
-              priority
-              sizes="(min-width: 768px) 42vw, 90vw"
-              className="object-cover"
-            />
-          )}
+          <Image
+            src={HERO_PHOTO.src}
+            alt={HERO_PHOTO.alt}
+            fill
+            priority
+            sizes="(min-width: 768px) 42vw, 90vw"
+            className="object-cover"
+          />
         </div>
       </div>
     </section>
