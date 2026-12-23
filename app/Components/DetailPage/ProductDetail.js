@@ -97,7 +97,8 @@ export default function ProductDetail({ product }) {
       </div>
 
       <div className="mx-auto px-0 pb-4 sm:py-4 lg:px-8 lg:py-4 xl:px-[8%]">
-        <div className="grid grid-cols-1 gap-4 sm:gap-8 lg:grid-cols-2 lg:gap-12">
+        {/* Photo column grows with the screen but stops at about 480px wide, so the photo never takes over the page */}
+        <div className="grid grid-cols-1 gap-4 sm:gap-8 lg:grid-cols-[minmax(0,clamp(20rem,34vw,30rem))_minmax(0,1fr)] lg:gap-12 xl:gap-16">
           {/* Phones: swipe sideways through the photos; the counter shows which one you are on */}
           <div className="relative lg:hidden">
             <div
@@ -111,7 +112,7 @@ export default function ProductDetail({ product }) {
               {galleryImages.map((img, index) => (
                 <div
                   key={index}
-                  className="relative aspect-square w-full shrink-0 snap-center overflow-hidden bg-stone-100"
+                  className="relative aspect-[4/5] w-full shrink-0 snap-center overflow-hidden bg-stone-100"
                 >
                   {img ? (
                     <Image
@@ -177,14 +178,14 @@ export default function ProductDetail({ product }) {
 
           {/* Desktop: main + thumbnails */}
           <div className="hidden lg:block">
-            <div className="relative mb-3 aspect-square w-full overflow-hidden bg-stone-100">
+            <div className="relative mb-3 aspect-[3/4] w-full overflow-hidden rounded-2xl bg-stone-100">
               {images[selectedImage] ? (
                 <Image
                   src={images[selectedImage]}
                   alt={`${product.Heading} - Image ${selectedImage + 1}`}
                   fill
                   className="object-cover object-center"
-                  sizes="(max-width: 1280px) 50vw, 40vw"
+                  sizes="(min-width: 1024px) 480px, 100vw"
                   priority
                   quality={75}
                 />
