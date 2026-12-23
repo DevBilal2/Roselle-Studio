@@ -20,6 +20,28 @@ export default function MobileMenu({ navLinks }) {
       .finally(() => setLoading(false));
   }, [featuredOpen]);
 
+  // One menu link; Home comes first, then Shop, then the rest
+  const renderLink = (link) => (
+    <li key={link.name} className="py-2">
+      <a
+        href={link.href}
+        className="
+          flex items-center gap-3
+          px-3 py-2 rounded-lg
+          text-green-800 font-medium
+          hover:bg-green-50
+          transition-all duration-200
+        "
+        onClick={() => setOpen(false)}
+      >
+        {link.icon && (
+          <link.icon size={16} className="text-green-700" />
+        )}
+        {link.name}
+      </a>
+    </li>
+  );
+
   return (
     <>
       {/* MENU BUTTON */}
@@ -55,29 +77,10 @@ export default function MobileMenu({ navLinks }) {
             animate-in fade-in zoom-in-95
           "
         >
-          {navLinks.map((link) => (
-            <li key={link.name} className="py-2">
-              <a
-                href={link.href}
-                className="
-                  flex items-center gap-3
-                  px-3 py-2 rounded-lg
-                  text-green-800 font-medium
-                  hover:bg-green-50
-                  transition-all duration-200
-                "
-                onClick={() => setOpen(false)}
-              >
-                {link.icon && (
-                  <link.icon size={16} className="text-green-700" />
-                )}
-                {link.name}
-              </a>
-            </li>
-          ))}
-          
-          {/* Featured Products - Mobile Responsive */}
-          <li className="py-2 border-t border-stone-200 mt-2">
+          {navLinks.slice(0, 1).map(renderLink)}
+
+          {/* The Shop menu comes right after Home */}
+          <li className="py-2">
             <button
               onClick={() => setFeaturedOpen(!featuredOpen)}
               className="
@@ -135,6 +138,8 @@ export default function MobileMenu({ navLinks }) {
               </div>
             )}
           </li>
+
+          {navLinks.slice(1).map(renderLink)}
         </ul>
       )}
     </>
