@@ -3,7 +3,7 @@ import {
   fetchShopifyCollections,
   fetchShopifyBlogArticles,
 } from "./lib/shopify";
-import { BLOG_HANDLE, SITE_URL } from "./lib/storeConfig";
+import { BLOG_HANDLE, SITE_URL, isListedCollection } from "./lib/storeConfig";
 
 const BASE_URL = SITE_URL;
 
@@ -27,7 +27,8 @@ export default async function sitemap() {
     console.warn("Sitemap: could not fetch products", e?.message);
   }
   try {
-    collections = await fetchShopifyCollections(50);
+    // Empty collections stay out of the sitemap until they have products.
+    collections = (await fetchShopifyCollections(50)).filter(isListedCollection);
   } catch (e) {
     console.warn("Sitemap: could not fetch collections", e?.message);
   }

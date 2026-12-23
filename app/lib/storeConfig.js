@@ -159,6 +159,20 @@ export function offersGiftsInside(productType) {
   return GIFT_PRODUCT_TYPES.some((type) => type.toLowerCase() === wanted);
 }
 
+/** Shopify collections never listed on the site (menus, filters, sitemap).
+ *  "frontpage" is Shopify's built-in "Home page" list, not a real category. */
+export const HIDDEN_COLLECTIONS = ["frontpage"];
+
+/** True when a collection should be listed on the site: it has something on
+ *  sale and isn't hidden. An empty collection comes back by itself once a
+ *  product lands in it. */
+export function isListedCollection(collection) {
+  return (
+    Boolean(collection?.hasProducts) &&
+    !HIDDEN_COLLECTIONS.includes(collection?.handle)
+  );
+}
+
 /** Put the collections named in `handles` first (in that order), followed by the rest. */
 export function orderCollections(collections, handles) {
   const list = Array.isArray(collections) ? collections : [];

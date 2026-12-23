@@ -725,6 +725,17 @@ export async function getCollectionByHandle(handle) {
           url
           altText
         }
+        seo {
+          title
+          description
+        }
+        products(first: 1) {
+          edges {
+            node {
+              id
+            }
+          }
+        }
       }
     }
   `;
@@ -763,6 +774,11 @@ export async function getCollectionByHandle(handle) {
       descriptionHtml: node.descriptionHtml || "",
       image: node.image?.url || null,
       altText: node.image?.altText || node.title,
+      // The search title and description set in Shopify, if any
+      seoTitle: node.seo?.title || "",
+      seoDescription: node.seo?.description || "",
+      // Whether anything is on sale in it
+      hasProducts: (node.products?.edges?.length || 0) > 0,
     };
   } catch (error) {
     console.error(`Error fetching collection ${handle}:`, error);
