@@ -37,7 +37,7 @@ export default async function GoogleReviews() {
           {data.reviews.slice(0, 3).map((r, i) => (
             <li key={i} className="flex flex-col rounded-2xl bg-shell p-6">
               <Stars rating={r.rating} />
-              <p className="mt-4 line-clamp-6 flex-1 font-serif text-lg italic leading-relaxed text-stone-800">
+              <p className="mt-4 line-clamp-6 flex-1 font-serif text-lg leading-relaxed text-stone-800">
                 {r.text}
               </p>
               <div className="mt-6 flex items-center gap-3">
@@ -63,7 +63,7 @@ export default async function GoogleReviews() {
             href={data.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="border-b border-forest-800/40 pb-1 text-[11px] uppercase tracking-[0.18em] text-forest-800 hover:border-forest-800 sm:text-xs"
+            className="border-b border-forest-800/40 pb-1 text-sm text-forest-800 hover:border-forest-800"
           >
             See all reviews on Google
           </a>

@@ -40,8 +40,8 @@ export default async function NewArrivals() {
 
           <aside className="col-span-2 flex flex-col justify-between rounded-2xl bg-forest-800 p-7 text-shell lg:col-span-1">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-sage-200">Made to order in Lahore</p>
-              <h3 className="mt-4 font-serif text-3xl leading-tight">Tell us what you have in mind.</h3>
+              <p className="text-sm text-sage-200">Made to order in Lahore</p>
+              <h3 className="mt-4 font-serif text-3xl leading-tight">Tell us what you have in mind</h3>
               <p className="mt-4 text-sm leading-relaxed text-sage-100/90">
                 Gifts inside a basket, other colours, or something entirely new.
                 Share the idea and we will make it for you.
@@ -52,12 +52,12 @@ export default async function NewArrivals() {
                 href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_TEXT)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-full bg-blush-200 px-6 text-[11px] font-medium uppercase tracking-[0.16em] text-forest-900 transition-colors hover:bg-blush-100"
+                className="inline-flex min-h-11 items-center rounded-full bg-blush-200 px-6 text-sm font-medium text-forest-900 transition-colors hover:bg-blush-100"
               >
                 Message us on WhatsApp
               </a>
               <p className="mt-4 text-xs text-sage-200">
-                Flat Rs.{DELIVERY_FEE} delivery in {DELIVERY_AREAS[0].city}
+                Flat Rs {DELIVERY_FEE} delivery in {DELIVERY_AREAS[0].city}
               </p>
             </div>
           </aside>

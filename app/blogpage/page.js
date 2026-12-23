@@ -1,4 +1,5 @@
 "use client"; // Add this at the top since we need client-side interactivity
+import { Flower2 } from "lucide-react";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -147,31 +148,16 @@ export default function BlogPage({ blogHandle = BLOG_HANDLE }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-stone-50 to-white">
+    <div className="min-h-screen bg-shell">
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-stone-800 to-stone-900 text-white py-16 px-5">
+      <div className="border-b border-stone-200/70 bg-shell-deep text-forest-900 py-16 px-5">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-6">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 text-stone-300 hover:text-white transition-colors"
-            >
-              ← Back to Home
-            </Link>
-          </div>
           <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full mb-4 border border-white/30">
-              <BookOpen size={18} />
-              <span className="text-sm font-medium uppercase tracking-wider">
-                Floral Journal
-              </span>
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              Roselle Studio Blog
+            <h1 className="mb-4 font-serif text-4xl font-medium md:text-5xl">
+              Journal
             </h1>
-            <p className="text-xl text-stone-300 max-w-3xl mx-auto">
-              Discover floral inspiration, expert care tips, and the latest
-              trends in floral design
+            <p className="text-xl text-stone-600 max-w-3xl mx-auto">
+              Care tips, gift ideas and decor notes from our studio in Lahore
             </p>
           </div>
 
@@ -413,7 +399,7 @@ export default function BlogPage({ blogHandle = BLOG_HANDLE }) {
             ) : (
               // No results message
               <div className="text-center py-16">
-                <div className="text-6xl mb-4 text-stone-300">🌸</div>
+                <div className="text-6xl mb-4 text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></div>
                 <h3 className="text-2xl font-bold text-stone-800 mb-2">
                   No articles found
                 </h3>

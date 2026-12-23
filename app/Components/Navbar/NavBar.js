@@ -23,8 +23,8 @@ import {
 
 const navLinks = [
   { name: "Home", href: "/", icon: Home },
-  { name: "Blogs", href: "/blogpage", icon: BookOpen },
-  { name: "Contact Us", href: "/contact", icon: Mail },
+  { name: "Journal", href: "/blogpage", icon: BookOpen },
+  { name: "Contact", href: "/contact", icon: Mail },
 ];
 
 export default function NavBar({ className, ulClassName }) {
@@ -86,7 +86,7 @@ export default function NavBar({ className, ulClassName }) {
             <input
               type="search"
               name="search"
-              placeholder="Search flowers, bouquets..."
+              placeholder="Search"
               className="w-full px-5 py-2.5 pl-12 text-stone-700 bg-white/80 backdrop-blur-sm border border-stone-300 rounded-full focus:outline-none focus:ring-2 focus:ring-stone-400 focus:border-transparent transition-all text-sm"
             />
             <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
@@ -137,7 +137,7 @@ export default function NavBar({ className, ulClassName }) {
               type="search"
               name="search"
               enterKeyHint="search"
-              placeholder="Search flowers, bouquets..."
+              placeholder="Search"
               aria-label="Search products"
               className="w-full rounded-full border border-stone-200 bg-white py-3 pl-11 pr-4 text-base text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/40"
             />
@@ -165,10 +165,6 @@ export default function NavBar({ className, ulClassName }) {
                     <span className="relative after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:h-[1px] after:w-0 after:bg-green-600 after:transition-all after:duration-300 group-hover:after:w-full">
                       {link.name}
                     </span>
-                    <Icon
-                      size={15}
-                      className="text-green-700 group-hover:text-green-600 transition-all group-hover:translate-x-0.5"
-                    />
                   </a>
                 ) : (
                   <Link
@@ -178,11 +174,6 @@ export default function NavBar({ className, ulClassName }) {
                     <span className="relative after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:h-[1px] after:w-0 after:bg-green-600 after:transition-all after:duration-300 group-hover:after:w-full">
                       {link.name}
                     </span>
-                    <Icon
-                      size={15}
-                      className="text-green-700 group-hover:text-green-600 transition-all group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
                   </Link>
                 )}
               </li>

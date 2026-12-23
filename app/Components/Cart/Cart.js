@@ -1,4 +1,5 @@
 "use client";
+import { Flower2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useCart, lineKey } from "../../context/CartContext";
 import {
@@ -14,6 +15,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { DELIVERY_FEE, DELIVERY_FEE_IS_FLAT } from "../../lib/storeConfig";
+import { formatRs } from "../../lib/formatProductPrice";
 
 const CartSidebar = () => {
   const {
@@ -138,7 +140,7 @@ const CartSidebar = () => {
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <div className="text-2xl md:text-3xl text-stone-300">
-                          🌸
+                          <Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" />
                         </div>
                       </div>
                     )}
@@ -200,7 +202,7 @@ const CartSidebar = () => {
                         </button>
                       </div>
                       <span className="font-bold text-stone-700 text-sm md:text-base">
-                        PKR {(item.price * item.quantity).toFixed(2)}
+                        {formatRs((item.price * item.quantity))}
                       </span>
                     </div>
                   </div>
@@ -229,7 +231,7 @@ const CartSidebar = () => {
                   Subtotal
                 </span>
                 <span className="font-medium text-stone-800 text-sm md:text-base">
-                  PKR {subtotal.toFixed(2)}
+                  {formatRs(subtotal)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -238,7 +240,7 @@ const CartSidebar = () => {
                 </span>
                 <span className="font-medium text-stone-800 text-sm md:text-base">
                   {DELIVERY_FEE_IS_FLAT
-                    ? `PKR ${shipping.toFixed(2)}`
+                    ? formatRs(shipping)
                     : "Added at checkout"}
                 </span>
               </div>
@@ -248,7 +250,7 @@ const CartSidebar = () => {
                     Total
                   </span>
                   <span className="text-xl md:text-2xl font-bold text-stone-800">
-                    PKR {total.toFixed(2)}
+                    {formatRs(total)}
                   </span>
                 </div>
               </div>
@@ -280,7 +282,7 @@ const CartSidebar = () => {
               <div className="flex items-center justify-center gap-2 text-stone-600">
                 <Shield className="text-emerald-500" size={14} />
                 <span className="text-xs md:text-sm">
-                  Secure checkout • 100% Satisfaction
+                  Cash on delivery in Lahore
                 </span>
               </div>
             </div>

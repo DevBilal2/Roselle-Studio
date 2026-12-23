@@ -1,4 +1,5 @@
 "use client";
+import { Flower2 } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCart, lineKey } from "../context/CartContext";
@@ -19,6 +20,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import Link from "next/link";
+import { formatRs } from "../lib/formatProductPrice";
 import { checkAuthStatus } from "../lib/auth";
 import {
   DELIVERY_AREAS,
@@ -767,7 +769,7 @@ export default function CheckoutPage() {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <div className="text-xl text-stone-300">🌸</div>
+                          <div className="text-xl text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></div>
                         </div>
                       )}
                     </div>
@@ -776,7 +778,7 @@ export default function CheckoutPage() {
                         {item.name}
                       </p>
                       <p className="text-xs text-stone-600">
-                        {item.quantity} × PKR {item.price.toFixed(2)}
+                        {item.quantity} × {formatRs(item.price)}
                       </p>
                       {item.giftsInside && (
                         <p className="text-xs text-rose-700 break-words">
@@ -786,7 +788,7 @@ export default function CheckoutPage() {
                       )}
                     </div>
                     <p className="font-bold text-stone-900 text-sm whitespace-nowrap">
-                      PKR {(item.price * item.quantity).toFixed(2)}
+                      {formatRs((item.price * item.quantity))}
                     </p>
                   </div>
                 ))}
@@ -796,14 +798,14 @@ export default function CheckoutPage() {
                 <div className="flex justify-between">
                   <span className="text-stone-700">Subtotal</span>
                   <span className="font-medium text-stone-800">
-                    PKR {subtotal.toFixed(2)}
+                    {formatRs(subtotal)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-stone-700">Shipping</span>
                   <span className="font-medium text-stone-800">
                     {shippingKnown
-                      ? `PKR ${shipping.toFixed(2)}`
+                      ? formatRs(shipping)
                       : "Select your city"}
                   </span>
                 </div>
@@ -813,7 +815,7 @@ export default function CheckoutPage() {
                       Total
                     </span>
                     <span className="text-xl font-bold text-stone-800">
-                      PKR {total.toFixed(2)}
+                      {formatRs(total)}
                     </span>
                   </div>
                   <p className="text-xs text-stone-500 mt-1">

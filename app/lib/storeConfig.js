@@ -155,12 +155,12 @@ export const DELIVERY_CITIES_TEXT = listInWords(
   DELIVERY_AREAS.map((area) => area.city)
 );
 
-/** One line for descriptions: "Flat Rs.200 delivery in Lahore". Once charges
- *  differ it reads "Delivery in Lahore (Rs.200) and Karachi (Rs.350)". */
+/** One line for descriptions: "Flat Rs 200 delivery in Lahore". Once charges
+ *  differ it reads "Delivery in Lahore (Rs 200) and Karachi (Rs 350)". */
 export const DELIVERY_SUMMARY = DELIVERY_FEE_IS_FLAT
-  ? `Flat Rs.${DELIVERY_FEE} delivery in ${DELIVERY_CITIES_TEXT}`
+  ? `Flat Rs ${DELIVERY_FEE} delivery in ${DELIVERY_CITIES_TEXT}`
   : `Delivery in ${listInWords(
-      DELIVERY_AREAS.map((area) => `${area.city} (Rs.${area.fee})`)
+      DELIVERY_AREAS.map((area) => `${area.city} (Rs ${area.fee})`)
     )}`;
 
 /** Product types (the "Product type" field in Shopify) that are artificial

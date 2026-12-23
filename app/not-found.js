@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <section className="flex min-h-[60vh] items-center justify-center bg-stone-50 px-6 py-16">
       <div className="max-w-md text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-emerald-800">
+        <p className="text-sm font-semibold text-emerald-800">
           Page not found
         </p>
         <h1 className="mt-3 font-serif text-3xl font-bold text-stone-900 sm:text-4xl">

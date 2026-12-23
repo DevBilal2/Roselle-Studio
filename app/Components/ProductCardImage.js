@@ -1,4 +1,5 @@
 "use client";
+import { Flower2 } from "lucide-react";
 
 import NextImage from "next/image";
 
@@ -21,7 +22,7 @@ export default function ProductCardImage({
   if (!item.image) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-stone-100 text-5xl text-stone-300">
-        🌸
+        <Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" />
       </div>
     );
   }

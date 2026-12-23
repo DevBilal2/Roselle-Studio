@@ -23,11 +23,11 @@ export default async function SpacesAndBrands() {
           )}
         </div>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-sage-200 sm:text-xs">
+          <p className="text-sm text-sage-200">
             Corporate, events and bulk
           </p>
           <h2 id="spaces-and-brands" className="mt-4 font-serif text-4xl leading-tight font-normal text-balance md:text-5xl">
-            Floral design for <em className="text-blush-200">spaces and brands.</em>
+            Floral design for <span className="text-blush-200">spaces and brands</span>
           </h2>
           <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-sage-100/90">
             From reception desks to wedding stages, we style with a quiet eye,
@@ -40,7 +40,7 @@ export default async function SpacesAndBrands() {
           </ul>
           <Link
             href="/contact"
-            className="mt-8 inline-flex min-h-11 items-center rounded-full bg-blush-200 px-7 text-[11px] font-medium uppercase tracking-[0.16em] text-forest-900 transition-colors hover:bg-blush-100"
+            className="mt-8 inline-flex min-h-11 items-center rounded-full bg-blush-200 px-7 text-sm font-medium text-forest-900 transition-colors hover:bg-blush-100"
           >
             Contact us
           </Link>

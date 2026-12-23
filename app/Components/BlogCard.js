@@ -1,3 +1,4 @@
+import { Flower2 } from "lucide-react";
 // app/Components/BlogCard.jsx
 import React from "react";
 import Link from "next/link";
@@ -23,7 +24,7 @@ const BlogCard = ({ post, featured = false, compact = false }) => {
                 />
             ) : (
               <div className="w-full h-full bg-gradient-to-br from-stone-100 to-amber-100 flex items-center justify-center">
-                <div className="text-4xl text-stone-300">🌸</div>
+                <div className="text-4xl text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></div>
               </div>
             )}
             {/* Category Badge */}
@@ -95,7 +96,7 @@ const BlogCard = ({ post, featured = false, compact = false }) => {
                   loading="lazy"
                 />
               ) : (
-                <div className="text-2xl text-stone-300">🌸</div>
+                <div className="text-2xl text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></div>
               )}
             </div>
             <div className="flex-1 min-w-0">
@@ -140,7 +141,7 @@ const BlogCard = ({ post, featured = false, compact = false }) => {
             />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-stone-100 to-amber-100 flex items-center justify-center">
-              <div className="text-4xl text-stone-300">🌸</div>
+              <div className="text-4xl text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></div>
             </div>
           )}
           {/* Category Badge */}

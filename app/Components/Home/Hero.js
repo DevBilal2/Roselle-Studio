@@ -8,12 +8,12 @@ export default function Hero() {
     <section className="bg-forest-800 text-shell">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.15fr_1fr] md:gap-12 md:py-20 lg:px-12 lg:py-24">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-sage-200 sm:text-xs">
+          <p className="text-sm text-sage-200">
             Floral and gifting studio · Lahore
           </p>
           <h1 className="mt-5 font-serif text-[2.6rem] leading-[1.05] font-normal text-balance sm:text-5xl lg:text-[4.1rem]">
             Gifts she will keep,{" "}
-            <em className="text-blush-200">long after the day.</em>
+            <span className="text-blush-200">long after the day</span>
           </h1>
           <p className="mt-6 max-w-md text-[15px] leading-relaxed text-sage-100/90 sm:text-base">
             Bouquets, baskets and gift sets, arranged by hand and presented the
@@ -22,13 +22,13 @@ export default function Hero() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/collections/gift-sets"
-              className="inline-flex min-h-12 items-center rounded-full bg-blush-200 px-7 text-xs font-medium uppercase tracking-[0.16em] text-forest-900 transition-colors hover:bg-blush-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush-200 focus-visible:ring-offset-2 focus-visible:ring-offset-forest-800"
+              className="inline-flex min-h-12 items-center rounded-full bg-blush-200 px-7 text-sm font-medium text-forest-900 transition-colors hover:bg-blush-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush-200 focus-visible:ring-offset-2 focus-visible:ring-offset-forest-800"
             >
               Shop gifting
             </Link>
             <Link
               href="/contact"
-              className="inline-flex min-h-12 items-center rounded-full border border-sage-200/60 px-7 text-xs font-medium uppercase tracking-[0.16em] text-shell transition-colors hover:border-shell hover:bg-forest-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shell"
+              className="inline-flex min-h-12 items-center rounded-full border border-sage-200/60 px-7 text-sm font-medium text-shell transition-colors hover:border-shell hover:bg-forest-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shell"
             >
               Corporate and events
             </Link>

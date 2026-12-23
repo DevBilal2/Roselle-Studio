@@ -1,4 +1,5 @@
 "use client";
+import { Flower2 } from "lucide-react";
 import React, { useState } from "react";
 import { Mail, Phone, MapPin, Send, CheckCircle } from "lucide-react";
 import {
@@ -55,7 +56,7 @@ const Contact = () => {
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-stone-100 rounded-full mb-4 border border-stone-200">
               <span className="text-lg">💌</span>
-              <span className="text-sm font-medium text-stone-700 uppercase tracking-wider">
+              <span className="text-sm font-medium text-stone-700 ">
                 Get in Touch
               </span>
             </div>
@@ -84,7 +85,7 @@ const Contact = () => {
                 </h4>
                 <p className="text-sm text-stone-600">
                   {DELIVERY_FEE_IS_FLAT
-                    ? `Flat Rs.${DELIVERY_FEE} delivery on every order`
+                    ? `Flat Rs ${DELIVERY_FEE} delivery on every order`
                     : "Delivery charge shown at checkout"}
                 </p>
               </div>
@@ -163,7 +164,7 @@ const Contact = () => {
         <div className="relative">
           {/* Decorative floral background */}
           <div className="absolute -top-6 -right-6 text-6xl text-stone-200/30">
-            🌸
+            <Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" />
           </div>
           <div className="absolute -bottom-6 -left-6 text-6xl text-amber-200/30">
             🌺
@@ -301,7 +302,7 @@ const Contact = () => {
             </button>
 
             <p className="text-center text-sm text-stone-500 mt-4">
-              🌸 We&apos;ll respond in your inbox soon!
+              We&apos;ll respond in your inbox soon!
             </p>
           </form>
         </div>

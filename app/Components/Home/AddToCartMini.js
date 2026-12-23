@@ -12,7 +12,7 @@ export default function AddToCartMini({ product }) {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   if (!product?.inStock) {
-    return <p className="mt-3 text-xs uppercase tracking-[0.16em] text-stone-500">Sold out</p>;
+    return <p className="mt-3 text-xs text-stone-500">Sold out</p>;
   }
 
   const onClick = () => {
@@ -28,7 +28,7 @@ export default function AddToCartMini({ product }) {
       type="button"
       onClick={onClick}
       aria-live="polite"
-      className={`mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full border px-5 text-[11px] uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 ${
+      className={`mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full border px-5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 ${
         added
           ? "border-forest-800 bg-forest-800 text-shell"
           : "border-forest-800/50 text-forest-800 hover:border-forest-800 hover:bg-forest-800 hover:text-shell"
