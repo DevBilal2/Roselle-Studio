@@ -89,7 +89,7 @@ export default function ReviewForm({ productId, link, onDone }) {
       </fieldset>
 
       <label className="block">
-        <span className="text-sm font-medium text-stone-800">Your review</span>
+        <span className="block text-sm font-medium text-stone-800">Your review</span>
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
@@ -102,7 +102,7 @@ export default function ReviewForm({ productId, link, onDone }) {
       </label>
 
       <label className="block">
-        <span className="text-sm font-medium text-stone-800">First name</span>
+        <span className="block text-sm font-medium text-stone-800">First name</span>
         <input
           value={author}
           onChange={(e) => setAuthor(e.target.value)}
