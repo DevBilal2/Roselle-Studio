@@ -19,12 +19,19 @@ export async function generateMetadata({ params }) {
   if (!collection) {
     return { title: "Collection | Roselle Studio Lahore" };
   }
+  // The search title and description set in Shopify win; otherwise build them.
+  // The layout adds " | Roselle Studio Lahore" after the title.
   const description =
+    collection.seoDescription?.trim() ||
     collection.description?.trim() ||
     `Shop ${collection.title} – artificial flowers in Lahore, Pakistan. Roselle Studio.`;
+  const title =
+    collection.seoTitle?.trim() || `${collection.title} | Artificial Flowers Lahore`;
   return {
-    title: `${collection.title} | Artificial Flowers Lahore`,
+    title,
     description,
+    // An empty collection stays out of Google until it has products.
+    ...(collection.hasProducts ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title: `${collection.title} | Roselle Studio Lahore`,
       description,

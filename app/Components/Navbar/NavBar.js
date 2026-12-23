@@ -1,7 +1,7 @@
 // app/Components/NavBar.jsx
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import MobileMenu from "./MobileMenu";
 import CartButton from "./CartButton";
@@ -148,17 +148,15 @@ export default function NavBar({ className, ulClassName }) {
       {/* Desktop Navigation Row - Centered with icons on right */}
       <div className="w-full hidden md:flex items-center justify-center mt-4">
         <ul className="flex items-center gap-10  lg:ml-24 md:ml-10  ">
-        <li className="flex items-center">
-            <FeaturedProductsDropdown />
-          </li>
-          {navLinks.map((link) => {
+          {navLinks.map((link, index) => {
             const Icon = link.icon;
             const isExternal =
               link.href.startsWith("http") || link.href.startsWith("mailto:");
             const isHash = link.href.startsWith("#");
 
             return (
-              <li key={link.name} className="flex items-center">
+              <Fragment key={link.name}>
+              <li className="flex items-center">
                 {isExternal || isHash ? (
                   <a
                     href={link.href}
@@ -188,10 +186,16 @@ export default function NavBar({ className, ulClassName }) {
                   </Link>
                 )}
               </li>
+              {/* The Shop menu comes right after Home */}
+              {index === 0 && (
+                <li className="flex items-center">
+                  <FeaturedProductsDropdown />
+                </li>
+              )}
+              </Fragment>
             );
           })}
 
-          {/* Featured Products Dropdown - Inserted as a separate item */}
          
         </ul>
       </div>

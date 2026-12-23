@@ -159,6 +159,86 @@ export function offersGiftsInside(productType) {
   return GIFT_PRODUCT_TYPES.some((type) => type.toLowerCase() === wanted);
 }
 
+/** Shopify collections never listed on the site (menus, filters, sitemap).
+ *  "frontpage" is Shopify's built-in "Home page" list, not a real category. */
+export const HIDDEN_COLLECTIONS = ["frontpage"];
+
+/** True when a collection should be listed on the site: it has something on
+ *  sale and isn't hidden. An empty collection comes back by itself once a
+ *  product lands in it. */
+export function isListedCollection(collection) {
+  return (
+    Boolean(collection?.hasProducts) &&
+    !HIDDEN_COLLECTIONS.includes(collection?.handle)
+  );
+}
+
+/** The columns of the Shop menu, in order. Each lists collection handles in
+ *  the order they show. Only collections with something on sale appear; a
+ *  column with none is left out. A new collection in Shopify that isn't named
+ *  here shows at the end of the first column. */
+export const SHOP_MENU_GROUPS = [
+  {
+    title: "Explore",
+    handles: [
+      "shop-all",
+      "new-arrivals",
+      "best-sellers",
+      "bouquets",
+      "bunches",
+      "flower-boxes",
+      "gift-sets",
+      "vases-and-decor",
+      "balloons",
+      "wholesale",
+    ],
+  },
+  {
+    title: "Occasions",
+    handles: [
+      "birthday",
+      "anniversary",
+      "wedding",
+      "congratulations",
+      "thank-you",
+      "new-baby",
+      "eid-and-ramadan",
+      "valentines-day",
+    ],
+  },
+  {
+    title: "Budget",
+    handles: ["under-rs-1500", "rs-1500-to-2500", "above-rs-2500"],
+  },
+];
+
+/** Sort listed collections into the Shop menu columns:
+ *  [{ title, collections: [...] }], empty columns dropped. */
+export function groupShopMenu(collections) {
+  const list = (Array.isArray(collections) ? collections : []).filter(
+    isListedCollection
+  );
+  const named = new Set(SHOP_MENU_GROUPS.flatMap((g) => g.handles));
+  const groups = SHOP_MENU_GROUPS.map((group, i) => ({
+    title: group.title,
+    collections: [
+      ...group.handles
+        .map((handle) => list.find((c) => c.handle === handle))
+        .filter(Boolean),
+      // Collections not named anywhere go at the end of the first column
+      ...(i === 0 ? list.filter((c) => !named.has(c.handle)) : []),
+    ],
+  }));
+  return groups.filter((g) => g.collections.length > 0);
+}
+
+/** Where the Shop menu's picture card takes its product from: the first
+ *  collection here with something on sale. */
+export const SHOP_MENU_FEATURE_FROM = [
+  { handle: "best-sellers", label: "Best seller" },
+  { handle: "new-arrivals", label: "New arrival" },
+];
+
 /** Put the collections named in `handles` first (in that order), followed by the rest. */
 export function orderCollections(collections, handles) {
   const list = Array.isArray(collections) ? collections : [];

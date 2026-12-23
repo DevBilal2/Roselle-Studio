@@ -1,4 +1,5 @@
 import { fetchShopifyProducts, fetchShopifyCollections } from "../lib/shopify";
+import { isListedCollection } from "../lib/storeConfig";
 
 // This component fetches data and can be wrapped in Suspense
 export async function ProductsData({ searchParams }) {
@@ -14,8 +15,10 @@ export async function ProductsData({ searchParams }) {
   // Fetch all products AND collections - these will stream in
   const [allProducts, shopifyCollections] = await Promise.all([
     fetchShopifyProducts(100),
-    fetchShopifyCollections(20),
+    fetchShopifyCollections(50),
   ]);
+  // Only collections with something on sale become filters.
+  const listedCollections = shopifyCollections.filter(isListedCollection);
 
   // Get unique tags from products - optimized to avoid blocking
   // Process in chunks to yield to main thread
@@ -36,7 +39,7 @@ export async function ProductsData({ searchParams }) {
 
   // Fetch actual collection products for counts
   const collectionsWithCounts = await Promise.all(
-    shopifyCollections.map(async (collection) => {
+    listedCollections.map(async (collection) => {
       try {
         const collectionProducts = await fetchShopifyProducts(
           100,

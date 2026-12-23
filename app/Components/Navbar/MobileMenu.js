@@ -6,18 +6,41 @@ import { ChevronDown } from "lucide-react";
 export default function MobileMenu({ navLinks }) {
   const [open, setOpen] = useState(false);
   const [featuredOpen, setFeaturedOpen] = useState(false);
-  const [collections, setCollections] = useState([]);
+  // Collections in the same columns as the desktop Shop menu
+  const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!featuredOpen) return;
     setLoading(true);
-    fetch("/api/collections")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setCollections(Array.isArray(data) ? data : []))
-      .catch(() => setCollections([]))
+    fetch("/api/shop-menu")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setGroups(Array.isArray(data?.groups) ? data.groups : []))
+      .catch(() => setGroups([]))
       .finally(() => setLoading(false));
   }, [featuredOpen]);
+
+  // One menu link; Home comes first, then Shop, then the rest
+  const renderLink = (link) => (
+    <li key={link.name} className="py-2">
+      <a
+        href={link.href}
+        className="
+          flex items-center gap-3
+          px-3 py-2 rounded-lg
+          text-green-800 font-medium
+          hover:bg-green-50
+          transition-all duration-200
+        "
+        onClick={() => setOpen(false)}
+      >
+        {link.icon && (
+          <link.icon size={16} className="text-green-700" />
+        )}
+        {link.name}
+      </a>
+    </li>
+  );
 
   return (
     <>
@@ -54,29 +77,10 @@ export default function MobileMenu({ navLinks }) {
             animate-in fade-in zoom-in-95
           "
         >
-          {navLinks.map((link) => (
-            <li key={link.name} className="py-2">
-              <a
-                href={link.href}
-                className="
-                  flex items-center gap-3
-                  px-3 py-2 rounded-lg
-                  text-green-800 font-medium
-                  hover:bg-green-50
-                  transition-all duration-200
-                "
-                onClick={() => setOpen(false)}
-              >
-                {link.icon && (
-                  <link.icon size={16} className="text-green-700" />
-                )}
-                {link.name}
-              </a>
-            </li>
-          ))}
-          
-          {/* Featured Products - Mobile Responsive */}
-          <li className="py-2 border-t border-stone-200 mt-2">
+          {navLinks.slice(0, 1).map(renderLink)}
+
+          {/* The Shop menu comes right after Home */}
+          <li className="py-2">
             <button
               onClick={() => setFeaturedOpen(!featuredOpen)}
               className="
@@ -102,29 +106,40 @@ export default function MobileMenu({ navLinks }) {
               <div className="mt-2 px-3 space-y-2 max-h-96 overflow-y-auto">
                 {loading ? (
                   <p className="text-sm text-stone-500 py-2">Loading…</p>
-                ) : collections.length === 0 ? (
+                ) : groups.length === 0 ? (
                   <p className="text-sm text-stone-500 py-2">No collections yet.</p>
                 ) : (
-                  <ul className="space-y-1 pl-2">
-                    {collections.map((c) => (
-                      <li key={c.id || c.handle}>
-                        <Link
-                          href={`/collections/${c.handle}`}
-                          className="block text-sm text-green-800 hover:text-green-700 hover:bg-green-50 px-2 py-1.5 rounded transition-colors"
-                          onClick={() => {
-                            setOpen(false);
-                            setFeaturedOpen(false);
-                          }}
-                        >
-                          {c.title}
-                        </Link>
-                      </li>
+                  <div className="space-y-4 pl-2">
+                    {groups.map((group) => (
+                      <div key={group.title}>
+                        <p className="px-2 pb-1 text-xs font-semibold text-stone-500">
+                          {group.title}
+                        </p>
+                        <ul className="space-y-1">
+                          {group.collections.map((c) => (
+                            <li key={c.handle}>
+                              <Link
+                                href={`/collections/${c.handle}`}
+                                className="block text-sm text-green-800 hover:text-green-700 hover:bg-green-50 px-2 py-1.5 rounded transition-colors"
+                                onClick={() => {
+                                  setOpen(false);
+                                  setFeaturedOpen(false);
+                                }}
+                              >
+                                {c.title}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 )}
               </div>
             )}
           </li>
+
+          {navLinks.slice(1).map(renderLink)}
         </ul>
       )}
     </>
