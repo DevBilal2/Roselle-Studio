@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import ProductReviews from "../Reviews/ProductReviews";
 import { useCart } from "@/app/context/CartContext";
 import { formatProductPrice } from "@/app/lib/formatProductPrice";
 import { DELIVERY_SUMMARY, GIFT_NOTE_MAX, WHATSAPP_NUMBER } from "@/app/lib/storeConfig";
@@ -45,7 +46,6 @@ export default function ProductDetail({ product }) {
   const images = product.images || [product.image];
   const galleryImages = images.filter(Boolean).length > 0 ? images.filter(Boolean) : [null];
 
-  const reviews = [];
 
   const handleAddToCart = () => {
     const gift =
@@ -532,71 +532,9 @@ export default function ProductDetail({ product }) {
           </div>
         </div>
 
-        {/* Reviews */}
+        {/* Reviews from buyers; new ones wait for the owner's approval in Shopify */}
         <div className="mb-16 mt-12 px-5 lg:px-0">
-          {/* Reviews Tab Content */}
-          {(
-            <div>
-              <h3 className="text-2xl font-bold text-stone-800 mb-4">
-                Customer Reviews
-              </h3>
-              {reviews.length > 0 ? (
-                <>
-                  <div className="space-y-6">
-                    {reviews.map((review) => (
-                      <div
-                        key={review.id}
-                        className="bg-white rounded-2xl p-6 border border-stone-200"
-                      >
-                        <div className="flex justify-between items-start mb-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 bg-gradient-to-r from-stone-100 to-amber-100 rounded-full flex items-center justify-center border border-stone-200">
-                              <span className="text-stone-700 font-semibold">
-                                {review.name
-                                  .split(" ")
-                                  .map((n) => n[0])
-                                  .join("")}
-                              </span>
-                            </div>
-                            <div>
-                              <h4 className="font-semibold text-stone-800">
-                                {review.name}
-                              </h4>
-                              <div className="flex items-center gap-2 mt-1">
-                                <div className="flex">
-                                  {[...Array(5)].map((_, i) => (
-                                    <Star
-                                      key={i}
-                                      size={14}
-                                      className={`${
-                                        i < review.rating
-                                          ? "fill-amber-400 text-amber-400"
-                                          : "text-stone-300"
-                                      }`}
-                                    />
-                                  ))}
-                                </div>
-                                <span className="text-stone-500 text-sm">
-                                  {review.date}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <p className="text-stone-700 leading-relaxed">
-                          {review.comment}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <p className="text-stone-600 py-8">
-                  No reviews yet. Be the first to leave a review after your purchase!
-                </p>
-              )}
-            </div>
-          )}
+          <ProductReviews productId={product.id} handle={product.handle} />
         </div>
       </div>
 

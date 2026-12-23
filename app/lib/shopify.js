@@ -433,7 +433,7 @@ export async function createOrder(orderData) {
 }
 
 /** One Admin API GraphQL request. Server only. */
-async function adminGraphql(query, variables) {
+export async function adminGraphql(query, variables) {
   const send = async () =>
     fetch(
       `https://${SHOPIFY_STORE_DOMAIN}/admin/api/${SHOPIFY_API_VERSION}/graphql.json`,
