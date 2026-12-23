@@ -93,7 +93,7 @@ export default function ProductDetail({ product }) {
           className="inline-flex min-h-10 items-center gap-1 sm:gap-2 text-sm sm:text-base text-stone-600 hover:text-stone-800 transition-colors"
         >
           <ChevronLeft size={20} />
-          <span>Back to Products</span>
+          <span>All products</span>
         </a>
       </div>
 
@@ -477,7 +477,7 @@ export default function ProductDetail({ product }) {
                 ) : (
                   <>
                     <ShoppingBag size={22} aria-hidden="true" />
-                    <span>Add to Cart • {formatProductPrice(product)}</span>
+                    <span>Add to cart · {formatProductPrice(product)}</span>
                   </>
                 )}
               </button>

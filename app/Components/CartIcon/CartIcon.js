@@ -22,7 +22,7 @@ const CartIcon = () => {
         )}
       </div>
       <div className="absolute -top-10 right-0 bg-stone-700 text-white text-sm px-3 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-        View Cart
+        View cart
       </div>
     </button>
   );

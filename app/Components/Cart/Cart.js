@@ -85,10 +85,10 @@ const CartSidebar = () => {
           <div className="flex items-center gap-3">
             <ShoppingBag className="text-stone-700" size={22} />
             <h2 className="text-xl md:text-2xl font-bold text-stone-800">
-              Your Cart
+              Your cart
             </h2>
             <span className="px-2 py-1 bg-stone-100 text-stone-700 text-xs font-medium rounded-full border border-stone-200">
-              {cartItems.reduce((sum, item) => sum + item.quantity, 0)} items
+              {(() => { const n = cartItems.reduce((sum, item) => sum + item.quantity, 0); return `${n} ${n === 1 ? "item" : "items"}`; })()}
             </span>
           </div>
           <button
@@ -116,7 +116,7 @@ const CartSidebar = () => {
                 aria-label="Close cart and continue shopping"
                 className="px-6 py-3 bg-stone-800 text-white rounded-full hover:bg-stone-900 transition-all font-medium border border-stone-900"
               >
-                Continue Shopping
+                Continue shopping
               </button>
             </div>
           ) : (
@@ -215,7 +215,7 @@ const CartSidebar = () => {
                   aria-label="Clear all items from cart"
                   className="w-full py-3 border-2 border-stone-300 text-stone-600 rounded-full hover:bg-stone-50 transition-colors font-medium text-sm md:text-base"
                 >
-                  Clear Cart
+                  Clear cart
                 </button>
               </div>
             </div>
@@ -264,7 +264,7 @@ const CartSidebar = () => {
                 className="block w-full py-3 md:py-4 bg-stone-800 text-white rounded-full hover:bg-stone-900 transition-all shadow-sm hover:shadow-md font-semibold flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base text-center border border-stone-900"
               >
                 <CreditCard size={18} className="md:size-[20px]" aria-hidden="true" />
-                <span>Proceed to Checkout</span>
+                <span>Go to checkout</span>
                 <ChevronRight size={18} className="md:size-[20px]" aria-hidden="true" />
               </Link>
 
@@ -273,7 +273,7 @@ const CartSidebar = () => {
                 aria-label="Close cart and continue shopping"
                 className="w-full py-3 border-2 border-stone-300 text-stone-700 rounded-full hover:bg-stone-50 transition-colors font-medium text-sm md:text-base"
               >
-                Continue Shopping
+                Continue shopping
               </button>
             </div>
 
