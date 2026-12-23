@@ -1,4 +1,3 @@
-import { Flower2 } from "lucide-react";
 import ProductGrid from "../Components/productGrid";
 import FiltersClient from "../Components/FilterClient";
 import SearchSortBar from "../Components/SearchBar";
@@ -18,15 +17,23 @@ export default async function ProductsContent({ searchParams }) {
   return (
     <>
       {/* Header */}
-      <div className="border-b border-stone-200/70 bg-shell-deep text-forest-900 py-5 px-4 sm:py-16 sm:px-5">
+      <div className="bg-gradient-to-r from-stone-800 to-stone-900 text-white py-5 px-4 sm:py-16 sm:px-5">
         <div className="mx-auto max-w-7xl min-w-0">
-          <h1 className="mb-1 font-serif text-3xl font-medium sm:mb-3 sm:text-5xl">
-            All products
+          <div className="mb-6 hidden sm:block">
+            <Link
+              href="/"
+              className="inline-flex min-h-10 items-center gap-2 text-stone-300 touch-manipulation transition-colors hover:text-white"
+            >
+              ← Back to Home
+            </Link>
+          </div>
+          <h1 className="mb-1 text-2xl font-bold sm:mb-4 sm:text-4xl md:text-5xl">
+            All Products
           </h1>
-          <p className="max-w-3xl text-sm text-stone-600 sm:text-lg md:text-xl">
+          <p className="max-w-3xl text-sm text-stone-300 sm:text-lg md:text-xl">
             {data.totalProducts > 0
-              ? `${data.totalProducts} arrangements, made to order in Lahore`
-              : "Arrangements made to order in Lahore"}
+              ? `Discover our complete collection of ${data.totalProducts} elegant floral arrangements`
+              : "Discover our collection of elegant floral arrangements"}
           </p>
         </div>
       </div>
@@ -81,7 +88,7 @@ export default async function ProductsContent({ searchParams }) {
               </>
             ) : (
               <div className="text-center py-16">
-                <div className="text-6xl mb-4 text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></div>
+                <div className="text-6xl mb-4 text-stone-300">🌸</div>
                 <h3 className="text-2xl font-bold text-stone-800 mb-2">
                   No products found
                 </h3>

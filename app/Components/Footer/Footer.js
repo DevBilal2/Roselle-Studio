@@ -8,7 +8,7 @@ const linkClass =
   "inline-flex min-h-9 items-center text-sm text-sage-100/90 transition-colors hover:text-shell focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-200 rounded-sm";
 
 function Heading({ children }) {
-  return <p className="mb-3 text-sm text-sage-200/80">{children}</p>;
+  return <p className="mb-3 text-[11px] uppercase tracking-[0.2em] text-sage-200/80">{children}</p>;
 }
 
 export const Footer = () => {

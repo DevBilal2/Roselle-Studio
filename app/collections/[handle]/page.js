@@ -1,4 +1,3 @@
-import { Flower2 } from "lucide-react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -65,11 +64,19 @@ export default async function CollectionPage({ params }) {
     `Browse our ${collection.title} collection.`;
 
   return (
-    <div className="min-h-screen bg-shell">
+    <div className="min-h-screen bg-gradient-to-b from-stone-50 to-white">
       {/* Title on top */}
-      <div className="border-b border-stone-200/70 bg-shell-deep text-forest-900 py-5 px-4 sm:py-16 sm:px-5">
+      <div className="bg-gradient-to-r from-stone-800 to-stone-900 text-white py-5 px-4 sm:py-16 sm:px-5">
         <div className="mx-auto max-w-7xl min-w-0">
-          <h1 className="font-serif text-3xl font-medium sm:text-5xl">
+          <div className="mb-6 hidden sm:block">
+            <Link
+              href="/"
+              className="inline-flex min-h-10 items-center gap-2 text-stone-300 touch-manipulation transition-colors hover:text-white"
+            >
+              ← Back to Home
+            </Link>
+          </div>
+          <h1 className="text-2xl font-bold sm:text-4xl md:text-5xl">
             {collection.title}
           </h1>
         </div>
@@ -87,7 +94,7 @@ export default async function CollectionPage({ params }) {
           <ProductGrid data={products} />
         ) : (
           <div className="text-center py-16">
-            <div className="text-6xl mb-4 text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></div>
+            <div className="text-6xl mb-4 text-stone-300">🌸</div>
             <h3 className="text-2xl font-bold text-stone-800 mb-2">
               No products in this collection yet
             </h3>

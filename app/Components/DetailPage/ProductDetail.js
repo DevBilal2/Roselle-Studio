@@ -1,5 +1,4 @@
 "use client";
-import { Flower2 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/app/context/CartContext";
@@ -93,7 +92,7 @@ export default function ProductDetail({ product }) {
           className="inline-flex min-h-10 items-center gap-1 sm:gap-2 text-sm sm:text-base text-stone-600 hover:text-stone-800 transition-colors"
         >
           <ChevronLeft size={20} />
-          <span>All products</span>
+          <span>Back to Products</span>
         </a>
       </div>
 
@@ -126,7 +125,7 @@ export default function ProductDetail({ product }) {
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center">
-                      <span className="text-8xl text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></span>
+                      <span className="text-8xl text-stone-300">🌸</span>
                     </div>
                   )}
                 </div>
@@ -191,7 +190,7 @@ export default function ProductDetail({ product }) {
                 />
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-8xl text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></div>
+                  <div className="text-8xl text-stone-300">🌸</div>
                 </div>
               )}
 
@@ -262,7 +261,7 @@ export default function ProductDetail({ product }) {
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-stone-100">
-                        <span className="text-xl text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></span>
+                        <span className="text-xl text-stone-300">🌸</span>
                       </div>
                     )}
                   </button>
@@ -275,7 +274,7 @@ export default function ProductDetail({ product }) {
           <div className="px-4 sm:px-5 lg:px-0">
             {/* Brand & Category */}
             <div className="mb-4">
-              <span className="text-sm font-medium text-stone-600 ">
+              <span className="text-sm font-medium text-stone-600 uppercase tracking-wider">
                 {product.brand || "Roselle Studio"}
               </span>
               <div className="flex items-center gap-2 mt-1">
@@ -477,7 +476,7 @@ export default function ProductDetail({ product }) {
                 ) : (
                   <>
                     <ShoppingBag size={22} aria-hidden="true" />
-                    <span>Add to cart · {formatProductPrice(product)}</span>
+                    <span>Add to Cart • {formatProductPrice(product)}</span>
                   </>
                 )}
               </button>

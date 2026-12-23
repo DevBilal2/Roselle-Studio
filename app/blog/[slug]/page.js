@@ -1,4 +1,3 @@
-import { Flower2 } from "lucide-react";
 // app/blog/[slug]/page.jsx
 import React from "react";
 import { notFound } from "next/navigation";
@@ -160,7 +159,7 @@ export default async function BlogPostPage({ params }) {
         {/* Article Header */}
         <div className="mb-8">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-stone-100 rounded-full mb-4 border border-stone-200">
-            <span className="text-sm font-medium text-stone-700 ">
+            <span className="text-sm font-medium text-stone-700 uppercase tracking-wider">
               {post.category}
             </span>
           </div>
@@ -208,7 +207,7 @@ export default async function BlogPostPage({ params }) {
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-6xl text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></div>
+                <div className="text-6xl text-stone-300">🌸</div>
               </div>
             )}
           </div>
@@ -347,7 +346,7 @@ export default async function BlogPostPage({ params }) {
                                 className="object-cover w-full h-full"
                               />
                             ) : (
-                              <div className="text-lg text-stone-300"><Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" /></div>
+                              <div className="text-lg text-stone-300">🌸</div>
                             )}
                           </div>
                           <div className="flex-1 min-w-0">

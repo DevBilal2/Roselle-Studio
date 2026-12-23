@@ -1,5 +1,4 @@
 "use client";
-import { Flower2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useCart, lineKey } from "../../context/CartContext";
 import {
@@ -15,7 +14,6 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { DELIVERY_FEE, DELIVERY_FEE_IS_FLAT } from "../../lib/storeConfig";
-import { formatRs } from "../../lib/formatProductPrice";
 
 const CartSidebar = () => {
   const {
@@ -85,10 +83,10 @@ const CartSidebar = () => {
           <div className="flex items-center gap-3">
             <ShoppingBag className="text-stone-700" size={22} />
             <h2 className="text-xl md:text-2xl font-bold text-stone-800">
-              Your cart
+              Your Cart
             </h2>
             <span className="px-2 py-1 bg-stone-100 text-stone-700 text-xs font-medium rounded-full border border-stone-200">
-              {(() => { const n = cartItems.reduce((sum, item) => sum + item.quantity, 0); return `${n} ${n === 1 ? "item" : "items"}`; })()}
+              {cartItems.reduce((sum, item) => sum + item.quantity, 0)} items
             </span>
           </div>
           <button
@@ -116,7 +114,7 @@ const CartSidebar = () => {
                 aria-label="Close cart and continue shopping"
                 className="px-6 py-3 bg-stone-800 text-white rounded-full hover:bg-stone-900 transition-all font-medium border border-stone-900"
               >
-                Continue shopping
+                Continue Shopping
               </button>
             </div>
           ) : (
@@ -140,7 +138,7 @@ const CartSidebar = () => {
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <div className="text-2xl md:text-3xl text-stone-300">
-                          <Flower2 aria-hidden="true" strokeWidth={1.5} className="mx-auto h-[1em] w-[1em]" />
+                          🌸
                         </div>
                       </div>
                     )}
@@ -202,7 +200,7 @@ const CartSidebar = () => {
                         </button>
                       </div>
                       <span className="font-bold text-stone-700 text-sm md:text-base">
-                        {formatRs((item.price * item.quantity))}
+                        PKR {(item.price * item.quantity).toFixed(2)}
                       </span>
                     </div>
                   </div>
@@ -215,7 +213,7 @@ const CartSidebar = () => {
                   aria-label="Clear all items from cart"
                   className="w-full py-3 border-2 border-stone-300 text-stone-600 rounded-full hover:bg-stone-50 transition-colors font-medium text-sm md:text-base"
                 >
-                  Clear cart
+                  Clear Cart
                 </button>
               </div>
             </div>
@@ -231,7 +229,7 @@ const CartSidebar = () => {
                   Subtotal
                 </span>
                 <span className="font-medium text-stone-800 text-sm md:text-base">
-                  {formatRs(subtotal)}
+                  PKR {subtotal.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -240,7 +238,7 @@ const CartSidebar = () => {
                 </span>
                 <span className="font-medium text-stone-800 text-sm md:text-base">
                   {DELIVERY_FEE_IS_FLAT
-                    ? formatRs(shipping)
+                    ? `PKR ${shipping.toFixed(2)}`
                     : "Added at checkout"}
                 </span>
               </div>
@@ -250,7 +248,7 @@ const CartSidebar = () => {
                     Total
                   </span>
                   <span className="text-xl md:text-2xl font-bold text-stone-800">
-                    {formatRs(total)}
+                    PKR {total.toFixed(2)}
                   </span>
                 </div>
               </div>
@@ -264,7 +262,7 @@ const CartSidebar = () => {
                 className="block w-full py-3 md:py-4 bg-stone-800 text-white rounded-full hover:bg-stone-900 transition-all shadow-sm hover:shadow-md font-semibold flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base text-center border border-stone-900"
               >
                 <CreditCard size={18} className="md:size-[20px]" aria-hidden="true" />
-                <span>Go to checkout</span>
+                <span>Proceed to Checkout</span>
                 <ChevronRight size={18} className="md:size-[20px]" aria-hidden="true" />
               </Link>
 
@@ -273,7 +271,7 @@ const CartSidebar = () => {
                 aria-label="Close cart and continue shopping"
                 className="w-full py-3 border-2 border-stone-300 text-stone-700 rounded-full hover:bg-stone-50 transition-colors font-medium text-sm md:text-base"
               >
-                Continue shopping
+                Continue Shopping
               </button>
             </div>
 
@@ -282,7 +280,7 @@ const CartSidebar = () => {
               <div className="flex items-center justify-center gap-2 text-stone-600">
                 <Shield className="text-emerald-500" size={14} />
                 <span className="text-xs md:text-sm">
-                  Cash on delivery in Lahore
+                  Secure checkout • 100% Satisfaction
                 </span>
               </div>
             </div>

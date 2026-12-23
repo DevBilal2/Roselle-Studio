@@ -30,7 +30,7 @@ export default async function Journal() {
                 )}
               </span>
               {post.category && (
-                <span className={`mt-4 inline-block rounded-full px-3 py-1 text-xs text-forest-900 ${CHIP[i % 2]}`}>
+                <span className={`mt-4 inline-block rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-forest-900 ${CHIP[i % 2]}`}>
                   {post.category}
                 </span>
               )}

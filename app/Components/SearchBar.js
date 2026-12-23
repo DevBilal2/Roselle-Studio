@@ -98,7 +98,7 @@ export default function SearchSortBar({ searchOnly = false }) {
             value={searchValue}
             onChange={handleSearchChange}
             enterKeyHint="search"
-            placeholder="Search"
+            placeholder="Search flowers, bouquets..."
             aria-label="Search products"
             className="w-full rounded-full border border-stone-200 bg-stone-50 py-3 pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden text-base text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/40"
           />
