@@ -99,7 +99,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <CartProvider>
-      <html lang="en">
+      <html lang="en" className={`${jost.variable} ${cormorant.variable}`}>
         <head>
           {/* Resource hints - removed unused preconnect for cdn.shopify.com */}
           <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
@@ -113,7 +113,7 @@ export default function RootLayout({ children }) {
             `
           }} />
         </head>
-        <body className={`${jost.variable} ${cormorant.variable} bg-shell text-stone-800 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0`}>
+        <body className={`bg-shell text-stone-800 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0`}>
           <AnnouncementBar />
           <NavBarScrollEffect />
           {children}
