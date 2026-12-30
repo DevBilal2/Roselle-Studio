@@ -16,8 +16,10 @@ const SECTIONS = [
   },
   {
     title: "How to exchange",
-    body: [
-      "Message us on WhatsApp with your order number, a photo of the item, and what you would like instead. We will reply to arrange the exchange with you.",
+    steps: [
+      { title: "Message us on WhatsApp", text: "Send your order number and a photo of the item." },
+      { title: "Tell us what you would like instead", text: "Choose any other piece from the shop." },
+      { title: "We arrange it with you", text: "We reply on WhatsApp to agree the exchange and the delivery." },
     ],
   },
   {
@@ -26,10 +28,18 @@ const SECTIONS = [
   },
 ];
 
+const FACTS = [
+  { label: "Returns", value: "Not accepted" },
+  { label: "Exchanges", value: "Yes" },
+  { label: "Exchange delivery", value: `Rs.${DELIVERY_FEE}, paid by you` },
+];
+
 export default function ExchangePolicy() {
   return (
     <PolicyPage
+      path="/exchange-policy"
       title="Returns and exchanges"
+      facts={FACTS}
       intro="We do not take returns, but we are happy to exchange."
       updated="30 December 2026"
       sections={SECTIONS}

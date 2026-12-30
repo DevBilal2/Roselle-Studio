@@ -35,13 +35,18 @@ const SECTIONS = [
     title: "Your choice",
     body: ["You can ask us what details we hold about you, or ask us to correct or delete them. We may need to keep a record of past orders."],
   },
+  {
+    title: "Changes to this policy",
+    body: ["We may update this page. The date at the top shows when it last changed."],
+  },
 ];
 
 export default function PrivacyPolicy() {
   return (
     <PolicyPage
+      path="/privacy-policy"
       title="Privacy policy"
-      intro="What we collect, why, and who sees it."
+      intro="What we collect when you shop with us, why we need it, and who sees it."
       updated="30 December 2026"
       sections={SECTIONS}
     />
