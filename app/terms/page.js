@@ -42,7 +42,7 @@ const SECTIONS = [
     title: "Returns and exchanges",
     body: [
       <>
-        We do not take returns. You can exchange an item, and the customer pays the delivery. Read the full{" "}
+        We do not take returns. You can exchange an item within 24 hours of delivery, and you pay for the delivery. If it arrives broken, tell us within 24 hours and we will replace it. Read the full{" "}
         <Link href="/exchange-policy" className="font-medium text-forest-800 underline underline-offset-4">
           returns and exchanges
         </Link>{" "}
