@@ -15,7 +15,7 @@ export const Footer = () => {
   return (
     <footer className="bg-forest-900 px-5 pt-14 pb-8 text-shell sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl">
-        <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
             <p className="font-serif text-3xl">Rosélle Studio</p>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-sage-100/80">
@@ -31,6 +31,15 @@ export const Footer = () => {
               <li><Link href="/blogpage" className={linkClass}>Journal</Link></li>
               <li><Link href="/contact" className={linkClass}>Corporate</Link></li>
               <li><Link href="/contact" className={linkClass}>Contact</Link></li>
+            </ul>
+          </nav>
+
+          <nav aria-label="Help">
+            <Heading>Help</Heading>
+            <ul>
+              <li><Link href="/exchange-policy" className={linkClass}>Returns and exchanges</Link></li>
+              <li><Link href="/terms" className={linkClass}>Terms of service</Link></li>
+              <li><Link href="/privacy-policy" className={linkClass}>Privacy policy</Link></li>
             </ul>
           </nav>
 
