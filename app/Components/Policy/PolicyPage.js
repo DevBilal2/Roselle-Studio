@@ -91,7 +91,7 @@ export default function PolicyPage({ path, title, intro, updated, facts, section
                 {facts.map((fact) => (
                   <div key={fact.label} className="border-b border-stone-300/60 py-4 last:border-b-0 sm:border-b-0 sm:border-l sm:px-6 sm:py-0 sm:first:border-l-0">
                     <dt className="text-sm text-stone-600">{fact.label}</dt>
-                    <dd className="mt-1 font-serif text-2xl leading-tight text-forest-900">{fact.value}</dd>
+                    <dd className="mt-1 font-serif text-2xl lining-nums leading-tight text-forest-900">{fact.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -104,7 +104,7 @@ export default function PolicyPage({ path, title, intro, updated, facts, section
                 aria-labelledby={`${toId(section.title)}-title`}
                 className="scroll-mt-24 border-t border-stone-200 py-8 first-of-type:border-t-0 first-of-type:pt-0 last:pb-0 lg:scroll-mt-8"
               >
-                <h2 id={`${toId(section.title)}-title`} className="font-serif text-2xl text-forest-900 sm:text-[1.75rem]">
+                <h2 id={`${toId(section.title)}-title`} className="font-serif text-2xl lining-nums text-forest-900 sm:text-[1.75rem]">
                   {i + 1}. {section.title}
                 </h2>
                 {(section.body || []).map((text, n) => (

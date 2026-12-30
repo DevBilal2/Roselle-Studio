@@ -1,6 +1,6 @@
 import Link from "next/link";
 import PolicyPage from "../Components/Policy/PolicyPage";
-import { DELIVERY_CITIES_TEXT, DELIVERY_SUMMARY, SITE_URL } from "../lib/storeConfig";
+import { DELIVERY_CITIES_TEXT, SITE_URL } from "../lib/storeConfig";
 
 export const metadata = {
   title: "Terms of service",
@@ -36,7 +36,7 @@ const SECTIONS = [
   },
   {
     title: "Delivery",
-    body: [`We deliver in ${DELIVERY_CITIES_TEXT} only. ${DELIVERY_SUMMARY}.`],
+    body: [`We deliver in ${DELIVERY_CITIES_TEXT} only. The charge is shown at checkout before you order.`],
   },
   {
     title: "Returns and exchanges",
