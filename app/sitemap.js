@@ -13,6 +13,9 @@ export default async function sitemap() {
     { url: `${BASE_URL}/allproducts`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE_URL}/blogpage`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/contact`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
+    ...["exchange-policy", "terms", "privacy-policy"].map((page) => ({
+      url: `${BASE_URL}/${page}`, lastModified: new Date("2026-12-30"), changeFrequency: "yearly", priority: 0.3,
+    })),
     { url: `${BASE_URL}/checkout`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
     { url: `${BASE_URL}/Account`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.4 },
   ];

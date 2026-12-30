@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import Link from "next/link";
 import { Mail, Phone, MapPin, Send, CheckCircle } from "lucide-react";
 import {
   DELIVERY_CITIES_TEXT,
@@ -261,13 +262,13 @@ const Contact = () => {
               />
               <label htmlFor="terms" className="text-sm text-stone-600">
                 I agree to Rosélle Studio&apos;s{" "}
-                <span className="text-stone-700 font-medium underline">
+                <Link href="/terms" target="_blank" className="text-stone-700 font-medium underline">
                   Terms of Service
-                </span>{" "}
+                </Link>{" "}
                 and{" "}
-                <span className="text-stone-700 font-medium underline">
+                <Link href="/privacy-policy" target="_blank" className="text-stone-700 font-medium underline">
                   Privacy Policy
-                </span>
+                </Link>
               </label>
             </div>
 
